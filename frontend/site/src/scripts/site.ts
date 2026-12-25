@@ -1,4 +1,4 @@
-import { THEME_KEY } from '../lib/theme-script';
+import { LOCALE_KEY, THEME_KEY } from '../lib/theme-script';
 import { $, $$, allowsMotion, announce, showDialog } from './dom';
 import './reveal';
 
@@ -64,7 +64,7 @@ updateHeader();
 
 $('[data-switch-language]')?.addEventListener('click', (event) => {
   const link = event.currentTarget as HTMLAnchorElement;
-  remember('locale', link.hreflang);
+  remember(LOCALE_KEY, link.hreflang);
   link.hash = location.hash;
 });
 

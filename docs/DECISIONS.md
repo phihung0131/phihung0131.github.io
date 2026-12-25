@@ -79,6 +79,7 @@ Code không có comment, nên lý do nằm ở đây. Đọc mục liên quan tr
 
 - CSP cấm style inline. Màu từ nội dung nằm ở `theme.css`, màu code là tên class.
 - Script chọn theme và script chuyển trang nằm inline ở đầu trang, có mã băm trong CSP. Đặt trong stylesheet thì Chrome hay thấy quá trễ và bỏ hiệu ứng.
+- Khóa trong `localStorage` có tiền tố `portfolio-`, vì mọi dự án trên cùng `github.io` dùng chung kho này.
 - Theme mặc định là sáng, cố ý không theo cài đặt của máy.
 - Tên ở đầu trang được vẽ hai lần chồng khít, bản thứ hai nằm trong ảnh, nên chữ đổi màu đúng ở mép ảnh. Hằng số trong `name.ts` phải khớp `Hero.astro`.
 - Tên chỉ được đi qua áo, không qua mặt hay cổ. Trong ảnh chân dung 2:3, cổ áo kết thúc ở 48% chiều cao.

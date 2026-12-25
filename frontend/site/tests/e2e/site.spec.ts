@@ -48,7 +48,7 @@ for (const theme of ['light', 'dark'] as const)
   test(`pages meet WCAG 2.2 AA in the ${theme} theme`, async ({ page }) => {
     test.slow();
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.addInitScript((theme) => localStorage.setItem('theme', theme), theme);
+    await page.addInitScript((theme) => localStorage.setItem('portfolio-theme', theme), theme);
     for (const path of PAGES) {
       await page.goto(path);
       const { violations } = await new AxeBuilder({ page })
@@ -117,7 +117,7 @@ for (const theme of ['light', 'dark'])
   test(`the hero name has two clearly different colours in the ${theme} theme`, async ({
     page,
   }) => {
-    await page.addInitScript((value) => localStorage.setItem('theme', value), theme);
+    await page.addInitScript((value) => localStorage.setItem('portfolio-theme', value), theme);
     await page.goto('vi/');
     const [onPage = '', onPhoto = '', paper = ''] = await page.evaluate(() => [
       ...Array.from(

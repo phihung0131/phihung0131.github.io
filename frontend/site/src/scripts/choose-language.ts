@@ -1,8 +1,9 @@
+import { LOCALE_KEY } from '../lib/theme-script';
 import { $ } from './dom';
 
 function preferredLocale(): 'vi' | 'en' {
   try {
-    const saved = localStorage.getItem('locale');
+    const saved = localStorage.getItem(LOCALE_KEY);
     if (saved === 'vi' || saved === 'en') return saved;
   } catch {}
   const known = navigator.languages.map((l) => l.slice(0, 2)).find((l) => l === 'vi' || l === 'en');
