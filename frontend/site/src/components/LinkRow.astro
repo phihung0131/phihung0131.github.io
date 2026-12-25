@@ -1,0 +1,72 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+import Icon from './Icon.astro';
+import Tags from './Tags.astro';
+
+/** One project, article or topic. The whole row is clickable. */
+type Props = HTMLAttributes<'li'> & {
+  href: string;
+  title: string;
+  text: string;
+  /** Date or count for the first column. It stays empty when there is none. */
+  meta: string;
+  tags?: string[];
+  tagsLabel?: string;
+};
+const { href, title, text, meta, tags = [], tagsLabel, ...rest } = Astro.props;
+---
+
+<li class="row link-row" {...rest}>
+  <p class="small meta text-muted">{meta}</p>
+  <div class="flex items-start justify-between gap-6">
+    <div class="measure">
+      <h3 class="title"><a class="row-link" href={href}>{title}</a></h3>
+      {text && <p>{text}</p>}
+      <Tags tags={tags} label={tagsLabel} class="mt-2" />
+    </div>
+    <Icon name="arrow" size={22} class="row-arrow" />
+  </div>
+</li>
+
+<style>
+  .link-row {
+    position: relative;
+  }
+  .link-row[hidden] {
+    display: none;
+  }
+  .meta {
+    line-height: 1.75rem;
+  }
+  .meta:empty {
+    display: none;
+  }
+  @media (min-width: 48rem) {
+    .meta:empty {
+      display: block;
+    }
+  }
+  /* The link covers the row, while its text stays short for screen readers. */
+  .row-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .link-row:hover .row-link {
+    color: var(--accent);
+  }
+  .link-row :global(.row-arrow) {
+    flex: none;
+    margin-top: 0.2rem;
+    color: var(--muted);
+    transition: transform 0.2s;
+  }
+  .link-row:hover :global(.row-arrow) {
+    color: var(--accent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .link-row:hover :global(.row-arrow) {
+      transform: translateX(0.25rem);
+    }
+  }
+</style>

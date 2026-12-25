@@ -1,0 +1,44 @@
+---
+import PlainText from './PlainText.astro';
+
+type Props = { title: string; detail?: string; date: string; text?: string; tags?: string[] };
+const { title, detail, date, text, tags = [] } = Astro.props;
+---
+
+<div class="entry">
+  <div class="entry-head">
+    <h3>{title}</h3>
+    {date && <p class="date">{date}</p>}
+  </div>
+  {detail && <p>{detail}</p>}
+  {text && <PlainText text={text} class="mt-1" />}
+  {tags.length > 0 && <p class="tags">{tags.join(', ')}</p>}
+</div>
+
+<style>
+  .entry :global(:is(p, li)) {
+    break-inside: avoid;
+  }
+  .entry + .entry {
+    margin-top: 0.95rem;
+  }
+  .entry-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 1.5rem;
+    break-inside: avoid;
+    break-after: avoid;
+  }
+  h3 {
+    font-weight: 700;
+  }
+  .date,
+  .tags {
+    color: var(--muted);
+  }
+  .tags {
+    break-before: avoid;
+    margin-top: 0.2rem;
+  }
+</style>

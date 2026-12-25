@@ -1,0 +1,29 @@
+---
+import type { Locale } from '@portfolio/contract';
+import { useStrings } from '../../i18n/strings';
+import { education } from '../../lib/content';
+import Section from '../Section.astro';
+import TimelineItem from '../TimelineItem.astro';
+
+type Props = { locale: Locale };
+const { locale } = Astro.props;
+---
+
+<Section id="education" title={useStrings(locale).sections.education}>
+  <ol class="rows">
+    {
+      education.map((item) => (
+        <TimelineItem
+          locale={locale}
+          title={item.school[locale]}
+          organization={[item.degree[locale], item.field[locale]].filter(Boolean).join(', ')}
+          imageId={item.logoId}
+          date={item}
+          details={[item.grade[locale]]}
+          description={item.description[locale]}
+          url={item.url}
+        />
+      ))
+    }
+  </ol>
+</Section>

@@ -1,0 +1,38 @@
+{
+  "name": "@portfolio/site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev --port 4321",
+    "build": "astro build && pagefind --site dist",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "typecheck": "astro check",
+    "preview": "astro preview --port 4322",
+    "cv:pdf": "tsx scripts/cv-pdf.ts"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@portfolio/contract": "workspace:*",
+    "astro": "^7.5.3",
+    "fontkit": "^3.1.1",
+    "motion": "^15.0.3",
+    "sharp": "^0.35.6",
+    "shiki": "^4.8.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^24.19.5",
+    "pagefind": "^1.6.0",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.0"
+  }
+}

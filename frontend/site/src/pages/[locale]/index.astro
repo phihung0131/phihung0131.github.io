@@ -1,0 +1,54 @@
+---
+import type { Locale } from '@portfolio/contract';
+import Hero from '../../components/Hero.astro';
+import About from '../../components/home/About.astro';
+import Activities from '../../components/home/Activities.astro';
+import Awards from '../../components/home/Awards.astro';
+import Certificates from '../../components/home/Certificates.astro';
+import Contact from '../../components/home/Contact.astro';
+import Education from '../../components/home/Education.astro';
+import Experience from '../../components/home/Experience.astro';
+import Goals from '../../components/home/Goals.astro';
+import LatestPosts from '../../components/home/LatestPosts.astro';
+import Projects from '../../components/home/Projects.astro';
+import Skills from '../../components/home/Skills.astro';
+import Base from '../../layouts/Base.astro';
+import { type SectionKey, sections } from '../../lib/content';
+import { personJsonLd } from '../../lib/json-ld';
+import { localePaths } from '../../lib/routes';
+
+export const getStaticPaths = localePaths;
+type Props = { locale: Locale };
+const { locale } = Astro.props;
+
+const components: Record<SectionKey, typeof About> = {
+  about: About,
+  goals: Goals,
+  experience: Experience,
+  project: Projects,
+  education: Education,
+  certificate: Certificates,
+  skillGroup: Skills,
+  award: Awards,
+  activity: Activities,
+  blog: LatestPosts,
+  contact: Contact,
+};
+---
+
+<Base
+  locale={locale}
+  type="profile"
+  jsonLd={personJsonLd(locale, Astro.site)}
+  hasContact={sections.at(-1) === 'contact'}
+>
+  <div data-pagefind-body>
+    <Hero locale={locale} />
+    {
+      sections.map((key) => {
+        const Component = components[key];
+        return <Component locale={locale} />;
+      })
+    }
+  </div>
+</Base>

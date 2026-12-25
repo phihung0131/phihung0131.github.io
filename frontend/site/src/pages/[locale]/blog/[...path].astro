@@ -1,0 +1,168 @@
+---
+import '../../../styles/prose.css';
+import { docHasContent, LOCALES, type Locale } from '@portfolio/contract';
+import BlogShell from '../../../components/blog/BlogShell.astro';
+import Icon from '../../../components/Icon.astro';
+import Picture from '../../../components/Picture.astro';
+import PostRow from '../../../components/PostRow.astro';
+import Tags from '../../../components/Tags.astro';
+import { useStrings } from '../../../i18n/strings';
+import Base from '../../../layouts/Base.astro';
+import { renderArticle } from '../../../lib/article';
+import { pages } from '../../../lib/content';
+import { formatDate } from '../../../lib/dates';
+import { postJsonLd } from '../../../lib/json-ld';
+import { pagePath } from '../../../lib/paths';
+import { readingMinutes } from '../../../lib/text';
+import type { PageNode } from '../../../lib/tree';
+
+export const getStaticPaths = () =>
+  LOCALES.flatMap((locale) =>
+    pages.map((node, index) => ({
+      params: { locale, path: node.path.join('/') },
+      props: { locale, node, previous: pages[index - 1], next: pages[index + 1] },
+    })),
+  );
+
+type Props = { locale: Locale; node: PageNode; previous?: PageNode; next?: PageNode };
+const { locale, node, previous, next } = Astro.props;
+const { page, ancestors, children, path } = node;
+const strings = useStrings(locale);
+const s = strings.blog;
+const title = page.data.title[locale];
+const body = page.data.body[locale];
+const { html, headings } = await renderArticle(body, locale);
+const toc = headings.filter((heading) => heading.level < 4);
+const published = formatDate(page.publishedAt, locale);
+const updated = formatDate(page.updatedAt, locale);
+const pageUrl = (target: PageNode) => pagePath(locale, 'blog', ...target.path);
+---
+
+<Base
+  locale={locale}
+  title={title}
+  description={page.data.excerpt[locale]}
+  image={`og/${locale}/blog/${path.join('/')}.png`}
+  type="article"
+  jsonLd={postJsonLd(locale, node, Astro.site)}
+>
+  <BlogShell locale={locale} current={node}>
+    <nav aria-label={s.breadcrumb}>
+      <ol class="small flex flex-wrap items-center gap-x-1 text-muted">
+        <li><a class="tap underline-offset-4 hover:text-ink hover:underline" href={pagePath(locale, 'blog')}>{s.title}</a></li>
+        {
+          ancestors.map((ancestor) => (
+            <li class="flex items-center gap-1">
+              <Icon name="chevron" size={16} />
+              <a class="tap underline-offset-4 hover:text-ink hover:underline" href={pageUrl(ancestor)}>
+                {ancestor.page.data.title[locale]}
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </nav>
+    <article data-pagefind-body>
+      <h1 class="page-title mt-2">{title}</h1>
+      {page.data.excerpt[locale] && <p class="title mt-4 font-normal text-muted">{page.data.excerpt[locale]}</p>}
+      <div class="mt-6 mb-10 grid gap-1 small text-muted" data-pagefind-ignore>
+        <p class="flex flex-wrap gap-x-5">
+          <span>{s.published} <time datetime={page.publishedAt}>{published}</time></span>
+          {updated !== published && <span>{s.updated} <time datetime={page.updatedAt}>{updated}</time></span>}
+          {docHasContent(body) && <span>{s.minutes(readingMinutes(body))}</span>}
+        </p>
+        <Tags tags={page.data.tags} />
+      </div>
+      <Picture
+        id={page.data.coverId}
+        locale={locale}
+        sizes="(min-width: 48rem) 47.5rem, 100vw"
+        eager
+        class="mb-10 aspect-video"
+      />
+      <div class="prose" set:html={html} />
+    </article>
+    {
+      children.length > 0 && (
+        <section class="mt-14" aria-labelledby="children-title">
+          <h2 id="children-title" class="heading">{s.children}</h2>
+          <ul class="rows mt-6">
+            {children.map((child) => (
+              <PostRow node={child} locale={locale} />
+            ))}
+          </ul>
+        </section>
+      )
+    }
+    {
+      (previous || next) && (
+        <nav class="mt-16 grid gap-x-10 gap-y-6 border-t border-line pt-6 sm:grid-cols-2" aria-label={s.pager}>
+          {previous && (
+            <a class="group block min-h-11" href={pageUrl(previous)} rel="prev">
+              <span class="flex items-center gap-2 text-muted"><Icon name="arrow-left" size={18} />{s.previous}</span>
+              <span class="title group-hover:text-accent">{previous.page.data.title[locale]}</span>
+            </a>
+          )}
+          {next && (
+            <a class="group block min-h-11 sm:col-start-2 sm:text-right" href={pageUrl(next)} rel="next">
+              <span class="flex items-center gap-2 text-muted sm:justify-end">{s.next}<Icon name="arrow" size={18} /></span>
+              <span class="title group-hover:text-accent">{next.page.data.title[locale]}</span>
+            </a>
+          )}
+        </nav>
+      )
+    }
+    {
+      toc.length > 1 && (
+        <div slot="toc" class="toc">
+          <nav aria-labelledby="toc-title" data-toc>
+            <p id="toc-title" class="font-semibold">{s.toc}</p>
+            <ol class="mt-2">
+              {toc.map((heading) => (
+                <li data-level={heading.level}>
+                  <a href={`#${heading.id}`}>{heading.text}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </div>
+      )
+    }
+  </BlogShell>
+</Base>
+
+<style>
+  .toc {
+    display: none;
+  }
+  .toc a {
+    display: block;
+    padding: 0.4rem 0 0.4rem 1rem;
+    border-left: 2px solid var(--line);
+    color: var(--muted);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+  .toc [data-level="3"] a {
+    padding-left: 2rem;
+  }
+  .toc a:hover {
+    color: var(--ink);
+  }
+  .toc a[data-current] {
+    border-color: var(--accent);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  @media (min-width: 80rem) {
+    .toc {
+      display: block;
+    }
+    .toc nav {
+      position: sticky;
+      top: calc(var(--header) + 1.25rem);
+      max-height: calc(100vh - var(--header) - 2.5rem);
+      overflow-y: auto;
+    }
+  }
+</style>

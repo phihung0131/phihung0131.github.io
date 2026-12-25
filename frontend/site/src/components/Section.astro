@@ -1,0 +1,51 @@
+---
+type Props = {
+  id: string;
+  title: string;
+  /** The first section of a page carries the page heading. */
+  level?: 1 | 2;
+  /** Dark background, for the end of the page. */
+  slab?: boolean;
+};
+const { id, title, level = 2, slab = false } = Astro.props;
+const Heading = `h${level}` as const;
+---
+
+<section id={id} aria-labelledby={`${id}-title`} class:list={['section', slab && 'slab']}>
+  <div class="wrap">
+    <div class:list={['columns section-body', !slab && level === 2 && 'ruled']}>
+      <div class="section-head">
+        <Heading id={`${id}-title`} class="heading">{title}</Heading>
+        <slot name="aside" />
+      </div>
+      <div class="min-w-0"><slot /></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .section-body {
+    padding-block: var(--section);
+  }
+  .ruled {
+    border-top: 1px solid var(--line);
+  }
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 2rem;
+  }
+  @media (min-width: 64rem) {
+    .section-head {
+      position: sticky;
+      top: calc(var(--header) + 1.5rem);
+      flex-direction: column;
+      align-self: start;
+      justify-content: start;
+      /* Puts the heading on the same line as the first title beside it. */
+      margin-top: -0.3rem;
+    }
+  }
+</style>

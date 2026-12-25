@@ -1,0 +1,140 @@
+---
+import { type EntryData, LOCALES, type Locale } from '@portfolio/contract';
+import Icon from '../../../components/Icon.astro';
+import Picture from '../../../components/Picture.astro';
+import PlainText from '../../../components/PlainText.astro';
+import ProjectRow from '../../../components/ProjectRow.astro';
+import Section from '../../../components/Section.astro';
+import { useStrings } from '../../../i18n/strings';
+import Base from '../../../layouts/Base.astro';
+import { projects } from '../../../lib/content';
+import { formatPeriod } from '../../../lib/dates';
+import { findImage } from '../../../lib/media';
+import { pagePath } from '../../../lib/paths';
+
+export const getStaticPaths = () =>
+  LOCALES.flatMap((locale) =>
+    projects.map((project, index) => ({
+      params: { locale, slug: project.slug },
+      props: { locale, project, next: projects[(index + 1) % projects.length] ?? project },
+    })),
+  );
+
+type Project = EntryData<'project'>;
+type Props = { locale: Locale; project: Project; next: Project };
+const { locale, project, next } = Astro.props;
+const strings = useStrings(locale);
+const s = strings.project;
+const period = formatPeriod(project, locale);
+const gallery = project.galleryIds.filter(findImage);
+const story = (['problem', 'role', 'result'] as const).filter((key) => project[key][locale]);
+---
+
+<Base
+  locale={locale}
+  title={project.name[locale]}
+  description={project.summary[locale]}
+  image={`og/${locale}/projects/${project.slug}.png`}
+  type="article"
+>
+  <article data-pagefind-body>
+    <div class="wrap columns page-head">
+      <p>
+        <a class="tap text-muted hover:text-ink" href={pagePath(locale, 'projects')} data-pagefind-ignore>
+          <Icon name="arrow-left" size={18} />{strings.nav.projects}
+        </a>
+      </p>
+      <div>
+        <h1 class="page-title">{project.name[locale]}</h1>
+        <p class="title measure mt-4 font-normal">{project.summary[locale]}</p>
+        <dl class="mt-8 grid gap-3">
+          {period && <div class="row"><dt class="small text-muted">{s.period}</dt><dd>{period}</dd></div>}
+          {
+            project.tags.length > 0 && (
+              <div class="row">
+                <dt class="small text-muted">{s.technologies}</dt>
+                <dd class="measure">{project.tags.join(', ')}</dd>
+              </div>
+            )
+          }
+          {
+            (project.repoUrl || project.demoUrl) && (
+              <div class="row items-center">
+                <dt class="small text-muted">{s.links}</dt>
+                <dd class="flex flex-wrap gap-x-6">
+                  {project.demoUrl && (
+                    <a class="link tap" href={project.demoUrl} rel="noopener noreferrer">
+                      {s.demo}<Icon name="arrow-up-right" size={18} />
+                    </a>
+                  )}
+                  {project.repoUrl && (
+                    <a class="link tap" href={project.repoUrl} rel="noopener noreferrer">
+                      {s.repo}<Icon name="arrow-up-right" size={18} />
+                    </a>
+                  )}
+                </dd>
+              </div>
+            )
+          }
+        </dl>
+      </div>
+    </div>
+    {
+      findImage(project.coverId) && (
+        <div class="wrap pb-[var(--section)]">
+          <Picture id={project.coverId} locale={locale} sizes="(min-width: 88rem) 81rem, 100vw" eager class="aspect-[16/8]" />
+        </div>
+      )
+    }
+    {
+      story.map((key) => (
+        <Section id={key} title={s[key]}>
+          <PlainText text={project[key][locale]} class="measure" />
+        </Section>
+      ))
+    }
+    {
+      gallery.length > 0 && (
+        <Section id="gallery" title={s.gallery}>
+          <div class="gallery">
+            {gallery.map((id) => (
+              <Picture id={id} locale={locale} sizes="(min-width: 64rem) 60rem, 100vw" />
+            ))}
+          </div>
+        </Section>
+      )
+    }
+  </article>
+  {
+    next !== project && (
+      <Section id="next" title={s.next}>
+        <ul class="rows">
+          <ProjectRow project={next} locale={locale} />
+        </ul>
+      </Section>
+    )
+  }
+</Base>
+
+<style>
+  .gallery {
+    display: grid;
+    gap: 1.5rem;
+  }
+  @media (min-width: 48rem) {
+    .gallery {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    /* An odd number starts with one wide picture, so no gap remains. */
+    .gallery > :global(:first-child:nth-last-child(odd)) {
+      grid-column: 1 / -1;
+    }
+  }
+  .page-head {
+    padding-block: 1.5rem var(--section);
+  }
+  .page-head > :first-child {
+    /* Centres the small link on the first line of the page title. */
+    padding-top: 0.6rem;
+  }
+</style>

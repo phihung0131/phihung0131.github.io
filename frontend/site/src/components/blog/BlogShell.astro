@@ -1,0 +1,161 @@
+---
+import type { Locale } from '@portfolio/contract';
+import { useStrings } from '../../i18n/strings';
+import { pageTree } from '../../lib/content';
+import type { PageNode } from '../../lib/tree';
+import Icon from '../Icon.astro';
+import TreeList from './TreeList.astro';
+
+type Props = { locale: Locale; current?: PageNode };
+const { locale, current } = Astro.props;
+const s = useStrings(locale);
+---
+
+{
+  /*
+   * On wide screens the page tree is a column. On narrow screens the same element moves
+   * into the dialog when it opens. Without JavaScript it stays below the article.
+   */
+}
+<div class="wrap blog-shell">
+  <button type="button" class="tree-open js-only" data-open-tree aria-haspopup="dialog">
+    <Icon name="tree" />{s.blog.openTree}
+  </button>
+  <div class="blog-main"><slot /></div>
+  <div class="blog-tree">
+    <nav aria-label={s.blog.tree} data-tree><TreeList nodes={pageTree} locale={locale} current={current} /></nav>
+  </div>
+  <slot name="toc" />
+</div>
+
+<dialog id="tree-dialog" class="tree-dialog" aria-label={s.blog.tree}>
+  <form method="dialog" class="flex items-center justify-between py-3">
+    <p class="font-semibold">{s.blog.tree}</p>
+    <button class="icon-button -mr-2" aria-label={s.nav.close}><Icon name="close" /></button>
+  </form>
+</dialog>
+
+<script>
+  import '../../scripts/blog';
+</script>
+
+<style is:global>
+  .blog-shell {
+    display: grid;
+    gap: 1.5rem var(--column-gap);
+    padding-block: 0.5rem 5rem;
+  }
+  .blog-shell > * {
+    min-width: 0;
+  }
+  .tree-open {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.25rem;
+    border-block: 1px solid var(--line);
+    font-weight: 600;
+    text-align: left;
+  }
+  @media (max-width: 63.99rem) {
+    .js .blog-tree {
+      display: none;
+    }
+  }
+  @media (min-width: 64rem) {
+    .blog-shell {
+      grid-template-columns: var(--heading-column) minmax(0, 46rem);
+      padding-top: var(--section);
+    }
+    .blog-shell > .tree-open {
+      display: none;
+    }
+    .blog-tree {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .blog-main {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .blog-tree > nav {
+      position: sticky;
+      top: calc(var(--header) + 1rem);
+      max-height: calc(100vh - var(--header) - 2rem);
+      overflow-y: auto;
+      margin-left: -0.75rem;
+      padding: 3px;
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .blog-shell:has(> .toc) {
+      grid-template-columns: var(--heading-column) minmax(0, 1fr) 13rem;
+    }
+  }
+
+  .tree-list .tree-list {
+    margin-left: 0.8rem;
+    border-left: 1px solid var(--line);
+  }
+  .js .tree-list > li[data-open="false"] > .tree-list {
+    display: none;
+  }
+  .tree-row {
+    display: flex;
+  }
+  .tree-link {
+    display: flex;
+    flex: 1;
+    gap: 0.5rem;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0.55rem 0.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+  .tree-row:hover {
+    background: var(--glass);
+  }
+  .tree-link[aria-current] {
+    background: var(--glass);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .tree-toggle {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    flex: none;
+    color: var(--muted);
+  }
+  .tree-toggle:hover {
+    color: var(--ink);
+  }
+  .tree-toggle svg {
+    transition: transform 0.15s;
+  }
+  .tree-toggle[aria-expanded="true"] svg {
+    transform: rotate(90deg);
+  }
+  .tree-dialog {
+    width: min(24rem, calc(100vw - 2.5rem));
+    height: 100dvh;
+    max-height: none;
+    margin: 0 auto 0 0;
+    padding: 0 1.25rem 2rem;
+    overflow-y: auto;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .tree-dialog[open] {
+      animation: drawer-in 0.22s ease-out;
+    }
+  }
+  @keyframes drawer-in {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+</style>

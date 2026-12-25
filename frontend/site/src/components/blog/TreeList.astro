@@ -1,0 +1,50 @@
+---
+import type { Locale } from '@portfolio/contract';
+import { useStrings } from '../../i18n/strings';
+import { pagePath } from '../../lib/paths';
+import type { PageNode } from '../../lib/tree';
+import Icon from '../Icon.astro';
+
+type Props = { nodes: PageNode[]; locale: Locale; current?: PageNode; id?: string };
+const { nodes, locale, current, id } = Astro.props;
+const s = useStrings(locale).blog;
+const isOpen = (node: PageNode) => node === current || Boolean(current?.ancestors.includes(node));
+---
+
+<ul id={id} class="tree-list">
+  {
+    nodes.map((node) => {
+      const title = node.page.data.title[locale];
+      const childrenId = `tree-${node.page.id}`;
+      const open = isOpen(node);
+      return (
+        <li data-open={String(open)}>
+          <div class="tree-row">
+            <a
+              href={pagePath(locale, 'blog', ...node.path)}
+              class="tree-link"
+              aria-current={node === current ? 'page' : undefined}
+            >
+              {node.page.data.icon && <span aria-hidden="true">{node.page.data.icon}</span>}
+              <span>{title}</span>
+            </a>
+            {node.children.length > 0 && (
+              <button
+                type="button"
+                class="tree-toggle js-only"
+                aria-expanded={open ? 'true' : 'false'}
+                aria-controls={childrenId}
+                aria-label={s.expand(title)}
+              >
+                <Icon name="chevron" size={18} />
+              </button>
+            )}
+          </div>
+          {node.children.length > 0 && (
+            <Astro.self nodes={node.children} locale={locale} current={current} id={childrenId} />
+          )}
+        </li>
+      );
+    })
+  }
+</ul>

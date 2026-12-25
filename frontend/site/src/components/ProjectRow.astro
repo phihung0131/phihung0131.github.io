@@ -1,0 +1,20 @@
+---
+import type { EntryData, Locale } from '@portfolio/contract';
+import { useStrings } from '../i18n/strings';
+import { formatPeriod } from '../lib/dates';
+import { pagePath } from '../lib/paths';
+import LinkRow from './LinkRow.astro';
+
+type Props = { project: EntryData<'project'>; locale: Locale };
+const { project, locale } = Astro.props;
+---
+
+<LinkRow
+  href={pagePath(locale, 'projects', project.slug)}
+  title={project.name[locale]}
+  text={project.summary[locale]}
+  meta={formatPeriod(project, locale)}
+  tags={project.tags}
+  tagsLabel={useStrings(locale).project.technologies}
+  data-tags={JSON.stringify(project.tags)}
+/>

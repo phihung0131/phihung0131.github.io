@@ -1,0 +1,57 @@
+---
+import type { Locale } from '@portfolio/contract';
+import BlogShell from '../../../components/blog/BlogShell.astro';
+import LinkRow from '../../../components/LinkRow.astro';
+import PostRow from '../../../components/PostRow.astro';
+import Section from '../../../components/Section.astro';
+import { useStrings } from '../../../i18n/strings';
+import Base from '../../../layouts/Base.astro';
+import { latestPages, pageTree } from '../../../lib/content';
+import { pagePath } from '../../../lib/paths';
+import { localePaths } from '../../../lib/routes';
+import { flattenTree } from '../../../lib/tree';
+
+export const getStaticPaths = localePaths;
+type Props = { locale: Locale };
+const { locale } = Astro.props;
+const s = useStrings(locale).blog;
+const latest = latestPages(locale, 8);
+---
+
+<Base locale={locale} title={s.title} description={s.intro}>
+  {
+    pageTree.length === 0 ? (
+      <Section id="posts" title={s.title} level={1}>
+        <p class="text-muted">{s.empty}</p>
+      </Section>
+    ) : (
+      <BlogShell locale={locale}>
+        <h1 class="heading">{s.title}</h1>
+        <p class="mt-2 text-muted">{s.intro}</p>
+
+        <h2 class="title mt-10 border-t border-line pt-8">{s.spaces}</h2>
+        <ul class="rows mt-6">
+          {pageTree.map((space) => (
+            <LinkRow
+              href={pagePath(locale, 'blog', ...space.path)}
+              title={space.page.data.title[locale]}
+              text={space.page.data.excerpt[locale]}
+              meta={space.children.length > 0 ? s.childCount(flattenTree(space.children).length) : ''}
+            />
+          ))}
+        </ul>
+
+        {latest.length > 0 && (
+          <>
+            <h2 class="title mt-10 border-t border-line pt-8">{s.latest}</h2>
+            <ul class="rows mt-6">
+              {latest.map((node) => (
+                <PostRow node={node} locale={locale} />
+              ))}
+            </ul>
+          </>
+        )}
+      </BlogShell>
+    )
+  }
+</Base>

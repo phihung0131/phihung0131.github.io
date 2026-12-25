@@ -1,0 +1,32 @@
+---
+import { LOCALES } from '@portfolio/contract';
+import { useStrings } from '../i18n/strings';
+import Bare from '../layouts/Bare.astro';
+import { hasBlog, projects, siteInfo } from '../lib/content';
+import { pagePath } from '../lib/paths';
+
+const title = useStrings('vi').notFound.title;
+---
+
+<Bare title={`${title} – ${siteInfo('vi').name}`}>
+  <meta slot="head" name="robots" content="noindex" />
+  <main class="wrap grid min-h-svh content-center gap-16 py-16 lg:grid-cols-2">
+    {
+      LOCALES.map((locale, index) => {
+        const s = useStrings(locale);
+        const Heading = index === 0 ? 'h1' : 'h2';
+        return (
+          <section lang={locale} class="grid content-start gap-5 border-t border-line pt-6">
+            <Heading class="heading">{s.notFound.title}</Heading>
+            <p class="text-muted">{s.notFound.body}</p>
+            <p class="flex flex-wrap gap-x-8">
+              <a class="link tap" href={pagePath(locale)}>{s.nav.home}</a>
+              {projects.length > 0 && <a class="link tap" href={pagePath(locale, 'projects')}>{s.nav.projects}</a>}
+              {hasBlog && <a class="link tap" href={pagePath(locale, 'blog')}>{s.nav.blog}</a>}
+            </p>
+          </section>
+        );
+      })
+    }
+  </main>
+</Bare>

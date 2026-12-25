@@ -1,0 +1,84 @@
+---
+import type { EntryData, Locale } from '@portfolio/contract';
+import { useStrings } from '../i18n/strings';
+import { now } from '../lib/content';
+import { formatYearMonth, isExpired } from '../lib/dates';
+import { fileUrl, findImage } from '../lib/media';
+import Icon from './Icon.astro';
+import Picture from './Picture.astro';
+
+type Props = { certificate: EntryData<'certificate'>; locale: Locale };
+const { certificate, locale } = Astro.props;
+const { issued, expires } = certificate;
+const s = useStrings(locale).certificate;
+const href = certificate.verifyUrl ?? (await fileUrl(certificate.fileId));
+const dates = [
+  issued && `${s.issued} ${formatYearMonth(issued, locale)}`,
+  expires &&
+    `${isExpired(expires, now) ? s.expired : s.expires} ${formatYearMonth(expires, locale)}`,
+]
+  .filter(Boolean)
+  .join(', ');
+---
+
+<li class="certificate">
+  <div class="badge">
+    {
+      findImage(certificate.logoId) ? (
+        <Picture id={certificate.logoId} locale={locale} widths={[56, 112]} sizes="56px" alt="" />
+      ) : (
+        <Icon name="certificate" size={30} />
+      )
+    }
+  </div>
+  <div class="min-w-0">
+    <h3 class="font-semibold">
+      {
+        href ? (
+          <a class="certificate-link" href={href} rel="noopener noreferrer">
+            {certificate.name[locale]}
+            <span class="visually-hidden">, {certificate.verifyUrl ? s.verify : s.file}</span>
+          </a>
+        ) : (
+          certificate.name[locale]
+        )
+      }
+    </h3>
+    <p class="small text-muted">{certificate.issuer[locale]}</p>
+    {dates && <p class="small text-muted">{dates}</p>}
+  </div>
+</li>
+
+<style>
+  .certificate {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    gap: 1.25rem;
+    padding-block: 1rem;
+  }
+  .badge {
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    color: var(--muted);
+  }
+  .badge :global(img) {
+    height: 3.5rem;
+    object-fit: contain;
+  }
+  h3 {
+    line-height: 1.45;
+  }
+  .certificate-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .certificate:hover .certificate-link {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+</style>

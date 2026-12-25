@@ -1,0 +1,326 @@
+---
+import type { Locale } from '@portfolio/contract';
+import CvEntry from '../../components/CvEntry.astro';
+import Icon from '../../components/Icon.astro';
+import Picture from '../../components/Picture.astro';
+import PlainText from '../../components/PlainText.astro';
+import { useStrings } from '../../i18n/strings';
+import Base from '../../layouts/Base.astro';
+import { contactHref, contactLabel, contactText } from '../../lib/contact';
+import {
+  activities,
+  contacts,
+  education,
+  entries,
+  experience,
+  homeProjects,
+  type SectionKey,
+  sections,
+  siteInfo,
+  snapshot,
+} from '../../lib/content';
+import { formatPeriod, formatYearMonth } from '../../lib/dates';
+import { sitePath } from '../../lib/paths';
+import { localePaths } from '../../lib/routes';
+
+export const getStaticPaths = localePaths;
+type Props = { locale: Locale };
+const { locale } = Astro.props;
+const strings = useStrings(locale);
+const s = strings.cv;
+const { name } = siteInfo(locale);
+const { profile } = snapshot;
+const shows = (key: SectionKey) => sections.includes(key);
+const lines = (...parts: string[]) => parts.filter(Boolean).join(', ');
+const month = (value: string | null) => (value ? formatYearMonth(value, locale) : '');
+---
+
+<Base locale={locale} title={s.title} description={profile?.headline[locale]}>
+  <div class="wrap columns cv-page">
+    <div class="cv-actions js-only">
+      <a class="button button-solid" href={sitePath(`cv/${locale}.pdf`)} download>
+        <Icon name="download" />{s.download}
+      </a>
+      <button type="button" class="button" data-print><Icon name="print" />{s.print}</button>
+    </div>
+    <article class="cv">
+      <header class="cv-header">
+        <div>
+          <h1>{name}</h1>
+          <p class="cv-headline">{profile?.headline[locale] || strings.hero.empty}</p>
+          <p class="cv-contacts">
+            {profile?.location[locale] && <span>{profile.location[locale]}</span>}
+            {
+              contacts.map((contact) => (
+                <span>
+                  {contactLabel(contact, locale)}: <a href={contactHref(contact)}>{contactText(contact)}</a>
+                </span>
+              ))
+            }
+          </p>
+        </div>
+        <Picture id={profile?.portraitId ?? null} locale={locale} sizes="120px" class="cv-photo" eager />
+      </header>
+
+      {
+        shows('about') && (
+          <section>
+            <h2>{s.summary}</h2>
+            <PlainText text={profile?.summary[locale] ?? ''} />
+          </section>
+        )
+      }
+      {
+        shows('goals') && (
+          <section>
+            <h2>{strings.sections.goals}</h2>
+            <PlainText text={profile?.goals[locale] ?? ''} />
+          </section>
+        )
+      }
+      {
+        shows('experience') && (
+          <section>
+            <h2>{strings.sections.experience}</h2>
+            {experience.map((job) => (
+              <CvEntry
+                title={job.role[locale]}
+                detail={lines(job.organization[locale], job.location[locale])}
+                date={formatPeriod(job, locale)}
+                text={job.description[locale]}
+                tags={job.tags}
+              />
+            ))}
+          </section>
+        )
+      }
+      {
+        shows('project') && (
+          <section>
+            <h2>{strings.sections.project}</h2>
+            {homeProjects.map((project) => (
+              <CvEntry
+                title={project.name[locale]}
+                date={formatPeriod(project, locale)}
+                text={lines(project.summary[locale]) + (project.result[locale] && `\n\n${project.result[locale]}`)}
+                tags={project.tags}
+              />
+            ))}
+          </section>
+        )
+      }
+      {
+        shows('skillGroup') && (
+          <section>
+            <h2>{strings.sections.skillGroup}</h2>
+            <dl class="cv-skills">
+              {entries('skillGroup').map((group) => (
+                <div>
+                  <dt>{group.name[locale]}</dt>
+                  <dd>{group.skills.join(', ')}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )
+      }
+      {
+        shows('education') && (
+          <section>
+            <h2>{strings.sections.education}</h2>
+            {education.map((item) => (
+              <CvEntry
+                title={item.school[locale]}
+                detail={lines(item.degree[locale], item.field[locale], item.grade[locale])}
+                date={formatPeriod(item, locale)}
+                text={item.description[locale]}
+              />
+            ))}
+          </section>
+        )
+      }
+      {
+        shows('certificate') && (
+          <section>
+            <h2>{strings.sections.certificate}</h2>
+            {entries('certificate').map((item) => (
+              <CvEntry
+                title={item.name[locale]}
+                detail={item.issuer[locale]}
+                date={formatPeriod({ start: item.issued, end: item.expires, current: false }, locale)}
+              />
+            ))}
+          </section>
+        )
+      }
+      {
+        shows('award') && (
+          <section>
+            <h2>{strings.sections.award}</h2>
+            {entries('award').map((item) => (
+              <CvEntry title={item.name[locale]} detail={item.issuer[locale]} date={month(item.date)} text={item.description[locale]} />
+            ))}
+          </section>
+        )
+      }
+      {
+        shows('activity') && (
+          <section>
+            <h2>{strings.sections.activity}</h2>
+            {activities.map((item) => (
+              <CvEntry
+                title={item.role[locale]}
+                detail={item.organization[locale]}
+                date={formatPeriod(item, locale)}
+                text={item.description[locale]}
+              />
+            ))}
+          </section>
+        )
+      }
+    </article>
+  </div>
+</Base>
+
+<script>
+  document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+</script>
+
+<style is:global>
+  @page {
+    size: A4;
+    margin: 14mm 15mm;
+  }
+  .cv-page {
+    padding-block: var(--section) 5rem;
+  }
+  .cv-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-self: start;
+  }
+  @media (min-width: 64rem) {
+    .cv-actions {
+      position: sticky;
+      top: calc(var(--header) + 1.5rem);
+    }
+  }
+  /* Black on white in both themes, because this page is a sheet of paper. */
+  .cv {
+    --paper: #fff;
+    --ink: #101415;
+    --muted: #4a5351;
+    --line: #bfc6c3;
+    --accent: #101415;
+    max-width: 56rem;
+    padding: clamp(1.5rem, 6vw, 4rem);
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  .cv-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  .cv h1 {
+    font-size: 2.25rem;
+    font-weight: 600;
+    font-stretch: 110%;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+  }
+  .cv-headline {
+    margin-top: 0.35rem;
+    font-size: 1.0625rem;
+  }
+  .cv-contacts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.1rem 1.1rem;
+    margin-top: 0.7rem;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+  .cv-contacts a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .cv-photo {
+    width: 6.5rem;
+    height: 8rem;
+    flex: none;
+  }
+  .cv-photo img {
+    object-position: 50% 12%;
+  }
+  .cv section {
+    margin-top: 1.6rem;
+  }
+  .cv h2 {
+    margin-bottom: 0.7rem;
+    padding-bottom: 0.3rem;
+    border-bottom: 1.5px solid var(--ink);
+    font-size: 1.125rem;
+    font-weight: 700;
+    break-after: avoid;
+  }
+  .cv-skills {
+    display: grid;
+    gap: 0.3rem;
+  }
+  .cv-skills > div {
+    display: grid;
+    gap: 0 1rem;
+  }
+  .cv-skills dt {
+    font-weight: 600;
+  }
+  @media (min-width: 40rem), print {
+    .cv-skills > div {
+      grid-template-columns: 12rem minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 30rem) {
+    .cv-photo {
+      width: 4.75rem;
+      height: 6rem;
+    }
+  }
+  @media print {
+    html,
+    body {
+      background: #fff;
+    }
+    .header,
+    #footer,
+    .cv-actions {
+      display: none !important;
+    }
+    .cv-page {
+      display: block;
+      max-width: none;
+      padding: 0;
+    }
+    .cv {
+      max-width: none;
+      padding: 0;
+      border: 0;
+      font-size: 9.75pt;
+      line-height: 1.48;
+    }
+    .cv h1 {
+      font-size: 25pt;
+    }
+    .cv h2 {
+      font-size: 12pt;
+    }
+    .cv-headline {
+      font-size: 11.5pt;
+    }
+  }
+</style>

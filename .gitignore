@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.astro/
+.wrangler/
+.local/
+.dev.vars
+.env
+.env.*
+!.env.example
+!.dev.vars.example
+test-results/
+playwright-report/
+coverage/
+*.tsbuildinfo
+.DS_Store

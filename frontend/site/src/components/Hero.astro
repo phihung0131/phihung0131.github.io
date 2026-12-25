@@ -1,0 +1,129 @@
+---
+import type { Locale } from '@portfolio/contract';
+import { useStrings } from '../i18n/strings';
+import { sections, siteInfo, snapshot } from '../lib/content';
+import { splitName } from '../lib/name';
+import { sitePath } from '../lib/paths';
+import Icon from './Icon.astro';
+import Picture from './Picture.astro';
+
+type Props = { locale: Locale };
+const { locale } = Astro.props;
+const s = useStrings(locale);
+const { profile } = snapshot;
+const lines = splitName(siteInfo(locale).name);
+---
+
+<div class="wrap">
+<div class="hero-container">
+<section class="hero" data-hero>
+  <div class="hero-text">
+    <h1 class="hero-name">{lines.map((line) => <><span>{line}</span>{' '}</>)}</h1>
+    <div>
+      <p class="title text-balance">{profile?.headline[locale] || s.hero.empty}</p>
+      {profile?.location[locale] && <p class="text-muted">{profile.location[locale]}</p>}
+      {
+        profile?.openToWork && (
+          <p>
+            <strong class="font-semibold">{s.hero.openToWork}</strong>{' '}
+            {profile.openToWorkNote[locale] && <span class="text-muted">{profile.openToWorkNote[locale]}</span>}
+          </p>
+        )
+      }
+    </div>
+    {
+      profile && (
+        <div class="flex flex-wrap gap-3">
+          <a class="button button-solid" href={sitePath(`cv/${locale}.pdf`)} download>
+            <Icon name="download" />
+            {s.hero.downloadCv}
+          </a>
+          <a class="button" href={sections.includes('contact') ? '#contact' : '#footer'}>
+            {s.hero.contact}
+          </a>
+        </div>
+      )
+    }
+  </div>
+  <div class="hero-photo">
+    <div class="h-full" data-hero-photo>
+      <Picture
+        id={profile?.portraitId ?? null}
+        locale={locale}
+        sizes="(min-width: 48rem) 40vw, 100vw"
+        eager
+      />
+    </div>
+  </div>
+</section>
+</div>
+</div>
+
+<script>
+  import '../scripts/hero';
+</script>
+
+<style>
+  .hero-container {
+    container-type: inline-size;
+  }
+  .hero {
+    display: grid;
+    gap: 1.75rem;
+    padding-bottom: 3rem;
+  }
+  .hero-text {
+    display: grid;
+    gap: 1.5rem;
+    align-content: center;
+  }
+  /* theme.css sets the letter width and the length of the longer line for this name. */
+  .hero-name {
+    font-size: min(calc(100cqi / var(--name-em)), 9rem);
+    font-weight: 600;
+    font-stretch: var(--name-stretch);
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    /* Lines the first letter up with the text below it. */
+    margin-left: -0.035em;
+    white-space: nowrap;
+  }
+  .hero-name span {
+    display: block;
+  }
+  .hero-photo {
+    order: -1;
+    height: min(120cqi, 52svh);
+    min-height: 16rem;
+    overflow: hidden;
+    /* Stands in when there is no portrait. */
+    background: linear-gradient(115deg, #3d5951 0 32%, #55756b 32% 58%, #48675e 58%);
+  }
+  .hero-photo :global(.picture) {
+    height: 100%;
+  }
+  .hero-photo :global(img) {
+    object-position: 50% 25%;
+  }
+  @media (min-width: 48rem) {
+    .hero {
+      --photo-width: 38cqi;
+      --photo-height: clamp(20rem, calc(100svh - var(--header) - 4rem), calc(var(--photo-width) * 1.4));
+      grid-template-columns: minmax(0, 1fr) var(--photo-width);
+      gap: 4cqi;
+      padding-block: 1rem 3rem;
+    }
+    /* The name gives way to the text and buttons below it when the window is low. */
+    .hero-name {
+      font-size: clamp(
+        3rem,
+        min(calc(57cqi / var(--name-em)), calc((var(--photo-height) - 14rem) / 2.2)),
+        11rem
+      );
+    }
+    .hero-photo {
+      order: 0;
+      height: var(--photo-height);
+    }
+  }
+</style>

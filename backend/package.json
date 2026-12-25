@@ -1,0 +1,34 @@
+{
+  "name": "@portfolio/backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/ensure-assets.mjs && wrangler dev --local --port 8787",
+    "build": "node scripts/ensure-assets.mjs && wrangler deploy --dry-run --outdir dist",
+    "test": "vitest run",
+    "typecheck": "tsc -p .",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "db:seed:local": "wrangler d1 migrations apply DB --local && tsx scripts/seed/index.ts",
+    "content:import:local": "wrangler d1 migrations apply DB --local && tsx scripts/content/import.ts",
+    "content:import:remote": "tsx scripts/content/import.ts --remote"
+  },
+  "dependencies": {
+    "@portfolio/contract": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^5.0.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "^0.23.0",
+    "@cloudflare/workers-types": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "@vitest/runner": "^4.1.0",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.0",
+    "vitest": "^4.1.0",
+    "wrangler": "^4.177.0"
+  }
+}

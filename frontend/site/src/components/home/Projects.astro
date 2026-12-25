@@ -1,0 +1,22 @@
+---
+import type { Locale } from '@portfolio/contract';
+import { useStrings } from '../../i18n/strings';
+import { homeProjects } from '../../lib/content';
+import { pagePath } from '../../lib/paths';
+import Icon from '../Icon.astro';
+import ProjectRow from '../ProjectRow.astro';
+import Section from '../Section.astro';
+
+type Props = { locale: Locale };
+const { locale } = Astro.props;
+const s = useStrings(locale);
+---
+
+<Section id="project" title={s.sections.project}>
+  <a slot="aside" class="link tap" href={pagePath(locale, 'projects')}>
+    {s.allProjects}<Icon name="arrow" size={18} />
+  </a>
+  <ul class="rows">
+    {homeProjects.map((project) => <ProjectRow project={project} locale={locale} />)}
+  </ul>
+</Section>

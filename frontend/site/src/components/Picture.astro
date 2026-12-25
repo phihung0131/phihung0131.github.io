@@ -1,0 +1,9 @@
+---
+import { type PictureOptions, pictureHtml } from '../lib/media';
+
+type Props = PictureOptions & { id: string | null; class?: string };
+const { id, class: className, ...options } = Astro.props;
+const html = await pictureHtml(id, options);
+---
+
+{html && <div class:list={['picture', className]} set:html={html} />}

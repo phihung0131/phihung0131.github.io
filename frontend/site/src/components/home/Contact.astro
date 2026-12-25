@@ -1,0 +1,17 @@
+---
+import type { Locale } from '@portfolio/contract';
+import { useStrings } from '../../i18n/strings';
+import ContactForm from '../ContactForm.astro';
+import ContactList from '../ContactList.astro';
+import Section from '../Section.astro';
+
+type Props = { locale: Locale };
+const { locale } = Astro.props;
+---
+
+<Section id="contact" title={useStrings(locale).sections.contact} slab>
+  <div class="grid gap-x-16 gap-y-12 md:grid-cols-2">
+    <ContactList locale={locale} />
+    <ContactForm locale={locale} />
+  </div>
+</Section>

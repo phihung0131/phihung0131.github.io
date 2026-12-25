@@ -1,0 +1,18 @@
+---
+import type { Locale } from '@portfolio/contract';
+import { formatDate } from '../lib/dates';
+import { pagePath } from '../lib/paths';
+import type { PageNode } from '../lib/tree';
+import LinkRow from './LinkRow.astro';
+
+type Props = { node: PageNode; locale: Locale };
+const { node, locale } = Astro.props;
+const { page, path } = node;
+---
+
+<LinkRow
+  href={pagePath(locale, 'blog', ...path)}
+  title={page.data.title[locale]}
+  text={page.data.excerpt[locale]}
+  meta={formatDate(page.publishedAt, locale)}
+/>

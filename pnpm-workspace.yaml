@@ -1,0 +1,8 @@
+packages:
+  - backend
+  - backend/contract
+  - frontend/*
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+  - workerd

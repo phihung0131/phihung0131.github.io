@@ -1,0 +1,71 @@
+---
+import type { Locale } from '@portfolio/contract';
+import ProjectRow from '../../../components/ProjectRow.astro';
+import Section from '../../../components/Section.astro';
+import { useStrings } from '../../../i18n/strings';
+import Base from '../../../layouts/Base.astro';
+import { projects } from '../../../lib/content';
+import { localePaths } from '../../../lib/routes';
+
+export const getStaticPaths = localePaths;
+type Props = { locale: Locale };
+const { locale } = Astro.props;
+const strings = useStrings(locale);
+const s = strings.project;
+/** A technology used only once would filter the list down to a single row, so it is not offered. */
+const uses = Map.groupBy(
+  projects.flatMap((project) => project.tags),
+  (tag) => tag,
+);
+const technologies = [...uses]
+  .filter(([, projectsUsing]) => projectsUsing.length > 1)
+  .map(([technology]) => technology)
+  .toSorted((a, b) => a.localeCompare(b));
+---
+
+<Base locale={locale} title={strings.nav.projects} description={s.intro}>
+  <Section id="projects" title={strings.nav.projects} level={1}>
+    <p class="measure text-muted">{projects.length > 0 ? s.intro : s.empty}</p>
+    {
+      technologies.length > 0 && (
+        <div class="js-only mt-6" data-filter data-one={s.count(1)} data-many={s.count(0)}>
+          <div role="group" aria-label={s.filter} class="flex flex-wrap gap-2">
+            {['', ...technologies].map((technology) => (
+              <button type="button" class="filter small" data-technology={technology} aria-pressed={technology === '' ? 'true' : 'false'}>
+                {technology || s.all}
+              </button>
+            ))}
+          </div>
+          <p class="small mt-3 text-muted" role="status" data-filter-status>
+            {s.count(projects.length)}
+          </p>
+        </div>
+      )
+    }
+    <h2 class="visually-hidden">{strings.allProjects}</h2>
+    <ul class="rows mt-10">
+      {projects.map((project) => <ProjectRow project={project} locale={locale} />)}
+    </ul>
+  </Section>
+</Base>
+
+<script>
+  import '../../../scripts/project-filter';
+</script>
+
+<style>
+  .filter {
+    min-height: 2.75rem;
+    padding: 0.4rem 1rem;
+    border: 1px solid var(--line);
+    font-weight: 500;
+  }
+  .filter:hover {
+    border-color: var(--ink);
+  }
+  .filter[aria-pressed="true"] {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+</style>

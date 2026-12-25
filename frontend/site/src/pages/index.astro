@@ -1,0 +1,38 @@
+---
+import { LOCALES } from '@portfolio/contract';
+import { useStrings } from '../i18n/strings';
+import Bare from '../layouts/Bare.astro';
+import { siteInfo } from '../lib/content';
+import { pagePath } from '../lib/paths';
+
+const { name } = siteInfo('vi');
+---
+
+<Bare title={name}>
+  <Fragment slot="head">
+    <link rel="canonical" href={new URL(pagePath('vi'), Astro.site).href} />
+    {
+      LOCALES.map((locale) => (
+        <link rel="alternate" hreflang={locale} href={new URL(pagePath(locale), Astro.site).href} />
+      ))
+    }
+  </Fragment>
+  <main class="wrap grid min-h-svh content-center gap-8">
+    <h1 class="page-title">{name}</h1>
+    <ul class="flex flex-wrap gap-3">
+      {
+        LOCALES.map((locale) => (
+          <li>
+            <a class="button" href={pagePath(locale)} lang={locale} hreflang={locale} data-locale={locale}>
+              {useStrings(locale).languageName}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </main>
+</Bare>
+
+<script>
+  import '../scripts/choose-language';
+</script>

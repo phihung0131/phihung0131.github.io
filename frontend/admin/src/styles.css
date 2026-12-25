@@ -1,0 +1,141 @@
+@import "tailwindcss";
+@import "@fontsource/be-vietnam-pro/400.css";
+@import "@fontsource/be-vietnam-pro/500.css";
+@import "@fontsource/be-vietnam-pro/600.css";
+@import "./doc/doc.css";
+
+/* Concrete, near-black and green-tinted glass. Each colour has a light and a dark value. */
+:root {
+  color-scheme: light;
+  --bg: light-dark(#e8ebe9, #0b0d0c);
+  --surface: light-dark(#f7f9f7, #131614);
+  --raised: light-dark(#ffffff, #1b1f1d);
+  --ink: light-dark(#141816, #e9ecea);
+  --muted: light-dark(#525c56, #9ca7a1);
+  --line: light-dark(#cfd5d1, #2b312e);
+  --edge: light-dark(#7f8a84, #66716b);
+  --accent: light-dark(#17614c, #8ccfb4);
+  --on-accent: light-dark(#ffffff, #08130e);
+  --glass: light-dark(#d5e6de, #18302a);
+  --warn: light-dark(#7d4b00, #e8ba6f);
+  --warn-bg: light-dark(#f8ebd2, #2c2312);
+  --danger: light-dark(#a3241a, #f2a196);
+  --danger-bg: light-dark(#f9e3e0, #35191a);
+}
+:root[data-theme="system"] {
+  color-scheme: light dark;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-glass: var(--glass);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+}
+
+/* Touch screens get 44px targets and 16px inputs, which also stops iOS from zooming in. */
+@custom-variant touch (@media ((pointer: coarse) or (width < 48rem)));
+
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    /* biome-ignore lint/complexity/noImportantStyles: must win over every animation */
+    animation-duration: 1ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: must win over every animation */
+    transition-duration: 1ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: must win over every animation */
+    scroll-behavior: auto !important;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Notifications in the colours of the app. */
+[data-sonner-toaster] {
+  font-family: inherit;
+}
+[data-sonner-toast].toast {
+  --normal-bg: var(--raised);
+  --normal-text: var(--ink);
+  --normal-border: var(--edge);
+
+  [data-icon] {
+    color: var(--accent);
+  }
+  &[data-type="error"] [data-icon] {
+    color: var(--danger);
+  }
+  &[data-type="warning"] [data-icon] {
+    color: var(--warn);
+  }
+  [data-description] {
+    color: var(--muted);
+  }
+}
+
+/* Login: a sheet of tinted glass in front of a concrete wall with its joints. */
+.login {
+  background:
+    linear-gradient(to right, var(--line) 1px, transparent 1px) calc(50% - 14rem) 0 / 28rem 100%,
+    linear-gradient(to bottom, var(--line) 1px, transparent 1px) 0 calc(50% - 7rem) / 100% 14rem,
+    linear-gradient(170deg, var(--surface), var(--bg) 60%);
+}
+.login-glass {
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 3px;
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--glass) 88%, transparent) 0 46%,
+    color-mix(in srgb, var(--glass) 72%, transparent) 46.2% 58%,
+    color-mix(in srgb, var(--glass) 88%, transparent) 58.2%
+  );
+  box-shadow: 0 24px 60px -24px light-dark(rgb(20 40 32 / 35%), rgb(0 0 0 / 80%));
+  backdrop-filter: blur(3px);
+}

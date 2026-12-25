@@ -1,0 +1,22 @@
+---
+import type { Locale } from '@portfolio/contract';
+import { useStrings } from '../../i18n/strings';
+import { latestPages } from '../../lib/content';
+import { pagePath } from '../../lib/paths';
+import Icon from '../Icon.astro';
+import PostRow from '../PostRow.astro';
+import Section from '../Section.astro';
+
+type Props = { locale: Locale };
+const { locale } = Astro.props;
+const s = useStrings(locale);
+---
+
+<Section id="blog" title={s.sections.blog}>
+  <a slot="aside" class="link tap" href={pagePath(locale, 'blog')}>
+    {s.allPosts}<Icon name="arrow" size={18} />
+  </a>
+  <ul class="rows">
+    {latestPages(locale, 4).map((node) => <PostRow node={node} locale={locale} />)}
+  </ul>
+</Section>

@@ -1,0 +1,113 @@
+---
+import '../styles/global.css';
+import latinFont from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import vietnameseFont from '@fontsource-variable/archivo/files/archivo-vietnamese-wdth-normal.woff2?url';
+import { LOCALES, type Locale } from '@portfolio/contract';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import SearchDialog from '../components/SearchDialog.astro';
+import { useStrings } from '../i18n/strings';
+import { siteInfo } from '../lib/content';
+import { readEnv } from '../lib/env';
+import { sitePath, swapLocale } from '../lib/paths';
+import { jsonForScript } from '../lib/text';
+import { themeScript } from '../lib/theme-script';
+
+type Props = {
+  locale: Locale;
+  title?: string;
+  description?: string;
+  /** Path of the social picture, without BASE_PATH. */
+  image?: string;
+  type?: 'website' | 'article' | 'profile';
+  jsonLd?: object;
+  /** Hides the contact links in the footer when the page already ends with them. */
+  hasContact?: boolean;
+};
+const { locale, type = 'website', jsonLd, hasContact = false } = Astro.props;
+const s = useStrings(locale);
+const site = siteInfo(locale);
+const { analyticsToken } = readEnv();
+const title = Astro.props.title ? `${Astro.props.title} – ${site.name}` : site.title;
+const description = Astro.props.description || site.description;
+const image = Astro.props.image ?? `og/${locale}/home.png`;
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const localized = (to: Locale) => swapLocale(Astro.url.pathname, import.meta.env.BASE_URL, to);
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline set:html={themeScript} />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="canonical" href={absolute(Astro.url.pathname)} />
+    {LOCALES.map((to) => <link rel="alternate" hreflang={to} href={absolute(localized(to))} />)}
+    <link rel="alternate" hreflang="x-default" href={absolute(sitePath('/'))} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${s.blog.title} – ${site.name}`}
+      href={sitePath(`${locale}/rss.xml`)}
+    />
+    <link rel="sitemap" href={sitePath('sitemap-index.xml')} />
+    <link rel="icon" type="image/svg+xml" href={sitePath('favicon.svg')} />
+    <link rel="preload" as="font" type="font/woff2" href={latinFont} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={vietnameseFont} crossorigin />
+    <link rel="stylesheet" href={sitePath('theme.css')} />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.title} />
+    <meta property="og:title" content={Astro.props.title ?? site.title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={absolute(Astro.url.pathname)} />
+    <meta property="og:locale" content={{ vi: 'vi_VN', en: 'en_US' }[locale]} />
+    <meta property="og:image" content={absolute(sitePath(image))} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {jsonLd && <script is:inline type="application/ld+json" set:html={jsonForScript(jsonLd)} />}
+    {
+      analyticsToken && (
+        <script
+          is:inline
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={JSON.stringify({ token: analyticsToken })}
+        />
+      )
+    }
+  </head>
+  <body data-copy-done={s.copy.done} data-copy-failed={s.copy.failed}>
+    <a href="#main" class="visually-hidden skip-link button button-solid">{s.skipToContent}</a>
+    <Header locale={locale} />
+    <main id="main" tabindex="-1"><slot /></main>
+    <Footer locale={locale} hasContact={hasContact} />
+    <SearchDialog locale={locale} />
+    <div id="announcer" class="visually-hidden" role="status"></div>
+  </body>
+</html>
+
+<script>
+  import '../scripts/site';
+</script>
+
+<style>
+  /* Keeps the footer at the bottom of short pages. */
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+  }
+  .skip-link:focus {
+    position: fixed;
+    top: 0.5rem;
+    left: 0.5rem;
+    z-index: 50;
+  }
+  main {
+    flex: 1 0 auto;
+    outline: none;
+  }
+</style>

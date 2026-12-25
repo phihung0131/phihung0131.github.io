@@ -1,0 +1,14 @@
+---
+import type { Locale } from '@portfolio/contract';
+import { useStrings } from '../../i18n/strings';
+import { snapshot } from '../../lib/content';
+import PlainText from '../PlainText.astro';
+import Section from '../Section.astro';
+
+type Props = { locale: Locale };
+const { locale } = Astro.props;
+---
+
+<Section id="goals" title={useStrings(locale).sections.goals}>
+  <PlainText text={snapshot.profile?.goals[locale] ?? ''} class="measure" />
+</Section>

@@ -1,0 +1,154 @@
+---
+import type { Locale } from '@portfolio/contract';
+import { useStrings } from '../i18n/strings';
+import { hasBlog, type SectionKey, sections, siteInfo } from '../lib/content';
+import { homeSection, otherLocale, pagePath, swapLocale } from '../lib/paths';
+import Icon from './Icon.astro';
+
+type Props = { locale: Locale };
+const { locale } = Astro.props;
+const s = useStrings(locale);
+const site = siteInfo(locale);
+const other = otherLocale(locale);
+const here = Astro.url.pathname;
+const section = (key: SectionKey, label: string, page?: string) =>
+  sections.includes(key) ? [{ href: homeSection(locale, key), label, page }] : [];
+const links = [
+  ...section('experience', s.sections.experience),
+  ...section('project', s.nav.projects, pagePath(locale, 'projects')),
+  ...section('certificate', s.sections.certificate),
+  ...(hasBlog
+    ? [{ href: pagePath(locale, 'blog'), label: s.nav.blog, page: pagePath(locale, 'blog') }]
+    : []),
+  ...section('contact', s.nav.contact),
+];
+const isCurrent = (page?: string) => page !== undefined && here.startsWith(page);
+---
+
+<header class="header">
+  <div class="wrap flex h-full items-center justify-between gap-4">
+    <a href={pagePath(locale)} class="tap min-w-0 text-lg font-bold tracking-tight">
+      <span class="truncate">{site.logo}</span>
+    </a>
+    <div class="flex items-center">
+      <nav aria-label={s.nav.main} class="wide-nav">
+        {
+          links.map(({ href, label, page }) => (
+            <a href={href} class="nav-link" aria-current={isCurrent(page) ? 'true' : undefined}>
+              {label}
+            </a>
+          ))
+        }
+      </nav>
+      <button type="button" class="icon-button js-only" data-open-search aria-label={s.nav.search} aria-keyshortcuts="Control+K Meta+K">
+        <Icon name="search" />
+      </button>
+      <button type="button" class="icon-button js-only" data-theme-toggle aria-label={s.nav.theme}>
+        <Icon name="moon" class="when-light" />
+        <Icon name="sun" class="when-dark" />
+      </button>
+      <a
+        href={swapLocale(here, import.meta.env.BASE_URL, other)}
+        hreflang={other}
+        lang={other}
+        class="icon-button font-semibold"
+        data-switch-language
+        data-pagefind-ignore
+      >
+        <span aria-hidden="true">{other.toUpperCase()}</span>
+        <span class="visually-hidden">{s.switchLanguage}</span>
+      </a>
+      <button type="button" class="icon-button js-only menu-button" data-open-dialog="menu" aria-label={s.nav.menu}>
+        <Icon name="menu" size={24} />
+      </button>
+    </div>
+  </div>
+</header>
+
+<dialog id="menu" class="menu" aria-label={s.nav.main}>
+  <div class="wrap flex min-h-full flex-col pb-8">
+    <form method="dialog" class="menu-bar">
+      <button class="icon-button -mr-2" aria-label={s.nav.close}><Icon name="close" size={24} /></button>
+    </form>
+    <nav aria-label={s.nav.main} class="grid">
+      {
+        [{ href: pagePath(locale), label: s.nav.home }, ...links, { href: pagePath(locale, 'cv'), label: s.nav.cv }].map(({ href, label }) => (
+          <a href={href} class="heading py-2.5" data-close-dialog>
+            {label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</dialog>
+
+<style>
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    height: var(--header);
+    background: var(--paper);
+  }
+  .wide-nav {
+    display: flex;
+    margin-right: 0.5rem;
+  }
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 0.875rem;
+    font-weight: 500;
+    text-underline-offset: 0.45em;
+    text-decoration-thickness: 2px;
+    text-decoration-color: var(--accent);
+  }
+  .nav-link:hover,
+  .nav-link[aria-current] {
+    text-decoration-line: underline;
+  }
+  .menu-button {
+    margin-right: -0.5rem;
+  }
+  @media (max-width: 59.99rem) {
+    :global(.js) .wide-nav {
+      display: none;
+    }
+    /* Without JavaScript there is no menu, so the links take a second line. */
+    :global(html:not(.js)) .header,
+    :global(html:not(.js)) .header > div,
+    :global(html:not(.js)) .wide-nav {
+      height: auto;
+      flex-wrap: wrap;
+    }
+  }
+  @media (min-width: 60rem) {
+    .menu-button {
+      display: none;
+    }
+  }
+  .menu {
+    background: var(--paper);
+    color: var(--ink);
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+  }
+  .menu-bar {
+    display: flex;
+    align-items: center;
+    justify-content: end;
+    height: var(--header);
+  }
+  :global(.when-dark) {
+    display: none;
+  }
+  :global([data-theme="dark"] .when-dark) {
+    display: block;
+  }
+  :global([data-theme="dark"] .when-light) {
+    display: none;
+  }
+</style>

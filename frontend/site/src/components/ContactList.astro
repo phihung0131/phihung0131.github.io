@@ -1,0 +1,58 @@
+---
+import type { Locale } from '@portfolio/contract';
+import { useStrings } from '../i18n/strings';
+import { contactHref, contactLabel, contactText } from '../lib/contact';
+import { contacts } from '../lib/content';
+import Icon from './Icon.astro';
+
+type Props = { locale: Locale };
+const { locale } = Astro.props;
+const s = useStrings(locale);
+---
+
+<ul class="-mt-2">
+  {
+    contacts.map((contact) => (
+      <li class="flex items-center gap-2 border-b border-line py-2">
+        <a href={contactHref(contact)} rel="noopener noreferrer me" class="contact-link">
+          <span class="small text-muted">{contactLabel(contact, locale)}</span>
+          <span class="contact-value">{contactText(contact)}</span>
+        </a>
+        <button
+          type="button"
+          class="icon-button js-only copy-button"
+          data-copy={contact.value}
+          aria-label={`${s.copy.action}: ${contactLabel(contact, locale)}`}
+        >
+          <Icon name="copy" class="copy-icon" />
+          <Icon name="check" class="check-icon" />
+        </button>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .contact-link {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    min-height: 2.75rem;
+    align-content: center;
+  }
+  .contact-value {
+    overflow-wrap: anywhere;
+    font-weight: 500;
+  }
+  .contact-link:hover .contact-value {
+    color: var(--accent);
+  }
+  .copy-button :global(.check-icon),
+  .copy-button[data-copied] :global(.copy-icon) {
+    display: none;
+  }
+  .copy-button[data-copied] :global(.check-icon) {
+    display: block;
+    color: var(--accent);
+  }
+</style>

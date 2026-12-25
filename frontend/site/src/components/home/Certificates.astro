@@ -1,0 +1,63 @@
+---
+import type { Locale } from '@portfolio/contract';
+import { useStrings } from '../../i18n/strings';
+import { entries } from '../../lib/content';
+import CertificateItem from '../CertificateItem.astro';
+import Section from '../Section.astro';
+
+type Props = { locale: Locale };
+const { locale } = Astro.props;
+const s = useStrings(locale);
+const certificates = entries('certificate');
+const first = certificates.slice(0, 6);
+const others = certificates.slice(6);
+---
+
+<Section id="certificate" title={s.sections.certificate}>
+  <ul class="certificates">
+    {first.map((item) => <CertificateItem certificate={item} locale={locale} />)}
+  </ul>
+  {
+    others.length > 0 && (
+      <details class="mt-4">
+        <summary class="link tap">
+          <span class="when-closed">{s.certificate.all(certificates.length)}</span>
+          <span class="when-open">{s.certificate.fewer}</span>
+        </summary>
+        <ul class="certificates others">
+          {others.map((item) => (
+            <CertificateItem certificate={item} locale={locale} />
+          ))}
+        </ul>
+      </details>
+    )
+  }
+</Section>
+
+<style>
+  .certificates {
+    display: grid;
+    gap: 0 3rem;
+    /* The padding of the first row would push it below the heading. */
+    margin-top: -1rem;
+  }
+  .others {
+    margin-top: 0.5rem;
+  }
+  summary {
+    cursor: pointer;
+    list-style: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  details[open] .when-closed,
+  details:not([open]) .when-open {
+    display: none;
+  }
+  @media (min-width: 48rem) {
+    .certificates {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

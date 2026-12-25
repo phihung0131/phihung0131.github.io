@@ -1,0 +1,46 @@
+---
+import { textBlocks } from '../lib/text';
+
+type Props = { text: string; class?: string };
+const { text, class: className } = Astro.props;
+---
+
+<div class:list={['plain-text', className]}>
+  {
+    textBlocks(text).map((block) =>
+      block.type === 'list' ? (
+        <ul>
+          {block.items.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      ) : (
+        <p>{block.text}</p>
+      ),
+    )
+  }
+</div>
+
+<style>
+  .plain-text > * + * {
+    margin-top: 0.9em;
+  }
+  p {
+    white-space: pre-line;
+  }
+  li {
+    position: relative;
+    padding-left: 1.35em;
+  }
+  li + li {
+    margin-top: 0.5em;
+  }
+  li::before {
+    content: "";
+    position: absolute;
+    top: 0.8em;
+    left: 0;
+    width: 0.7em;
+    border-top: 1px solid var(--muted);
+  }
+</style>

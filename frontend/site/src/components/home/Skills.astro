@@ -1,0 +1,22 @@
+---
+import type { Locale } from '@portfolio/contract';
+import { useStrings } from '../../i18n/strings';
+import { entries } from '../../lib/content';
+import Section from '../Section.astro';
+
+type Props = { locale: Locale };
+const { locale } = Astro.props;
+---
+
+<Section id="skillGroup" title={useStrings(locale).sections.skillGroup}>
+  <dl class="grid gap-3">
+    {
+      entries('skillGroup').map((group) => (
+        <div class="row">
+          <dt class="small text-muted">{group.name[locale]}</dt>
+          <dd class="measure">{group.skills.join(', ')}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</Section>

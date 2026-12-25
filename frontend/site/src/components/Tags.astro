@@ -1,0 +1,14 @@
+---
+type Props = { tags: string[]; label?: string; class?: string };
+const { tags, label, class: className } = Astro.props;
+---
+
+{
+  tags.length > 0 && (
+    <ul class:list={['small flex flex-wrap gap-x-4 text-muted', className]} aria-label={label}>
+      {tags.map((tag) => (
+        <li>{tag}</li>
+      ))}
+    </ul>
+  )
+}

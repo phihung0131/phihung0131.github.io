@@ -1,0 +1,126 @@
+---
+import type { Locale } from '@portfolio/contract';
+import { useStrings } from '../i18n/strings';
+import { hasBlog, projects, sections } from '../lib/content';
+import { homeSection, pagePath, sitePath } from '../lib/paths';
+import Icon from './Icon.astro';
+
+type Props = { locale: Locale };
+const { locale } = Astro.props;
+const s = useStrings(locale);
+const quickLinks = [
+  { href: pagePath(locale), label: s.nav.home },
+  ...(projects.length > 0 ? [{ href: pagePath(locale, 'projects'), label: s.nav.projects }] : []),
+  ...(hasBlog ? [{ href: pagePath(locale, 'blog'), label: s.nav.blog }] : []),
+  { href: pagePath(locale, 'cv'), label: s.nav.cv },
+  ...sections
+    .filter((key) => key !== 'project' && key !== 'blog')
+    .map((key) => ({ href: homeSection(locale, key), label: s.sections[key] })),
+];
+---
+
+<dialog
+  id="search"
+  class="search"
+  aria-label={s.search.title}
+  data-pagefind={sitePath('pagefind/pagefind.js')}
+  data-one-result={s.search.results(1)}
+  data-many-results={s.search.results(0)}
+  data-none={s.search.none}
+  data-unavailable={s.search.unavailable}
+>
+  <div class="search-bar">
+    <Icon name="search" class="shrink-0" />
+    <input
+      type="search"
+      class="search-input"
+      placeholder={s.search.placeholder}
+      aria-label={s.search.title}
+      autocomplete="off"
+      spellcheck="false"
+      autofocus
+    />
+    <form method="dialog">
+      <button class="icon-button" aria-label={s.nav.close}><Icon name="close" /></button>
+    </form>
+  </div>
+  <div class="search-body">
+    <p class="px-3 pb-1 text-muted" role="status" data-search-status></p>
+    <nav aria-label={s.search.quick} data-search-quick>
+      <p class="px-3 pb-1 font-semibold">{s.search.quick}</p>
+      <ul>
+        {quickLinks.map(({ href, label }) => <li><a href={href} class="search-link" data-close-dialog>{label}</a></li>)}
+      </ul>
+    </nav>
+    <ul data-search-results></ul>
+  </div>
+</dialog>
+
+<style is:global>
+  .search {
+    width: min(44rem, calc(100vw - 1.5rem));
+    max-height: min(40rem, calc(100dvh - 1.5rem));
+    margin: clamp(0.75rem, 10vh, 7rem) auto auto;
+    background: var(--raised);
+    color: var(--ink);
+  }
+  .search[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .search-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.5rem 0.5rem 1.25rem;
+    border-bottom: 1px solid var(--line);
+  }
+  .search-input {
+    flex: 1;
+    min-width: 0;
+    height: 3rem;
+    background: none;
+    font-size: 1.125rem;
+  }
+  .search-input:focus-visible {
+    outline: none;
+  }
+  .search-bar:has(.search-input:focus-visible) {
+    border-bottom-color: var(--accent);
+    box-shadow: 0 1px 0 var(--accent);
+  }
+  .search-input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+  .search-input::-webkit-search-cancel-button {
+    display: none;
+  }
+  .search-body {
+    overflow-y: auto;
+    padding: 1rem 0.5rem;
+  }
+  .search-link {
+    display: block;
+    min-height: 2.75rem;
+    padding: 0.55rem 0.75rem;
+  }
+  .search-link:is(:hover, :focus-visible) {
+    background: var(--glass);
+    outline-offset: -3px;
+  }
+  .search-link strong {
+    display: block;
+    font-weight: 600;
+  }
+  .search-link span {
+    color: var(--muted);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .search-link mark {
+    background: none;
+    color: var(--accent);
+    font-weight: 600;
+  }
+</style>
