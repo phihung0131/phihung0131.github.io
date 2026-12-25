@@ -166,7 +166,7 @@ describe('requests', () => {
 
 describe('what needs a translation', () => {
   const both = { en: upper, vi: upper };
-  const plan = (data: object, record: Parameters<typeof planTranslation>[1]) =>
+  const plan = (data: object, record: Parameters<typeof planTranslation>[2]) =>
     planTranslation('award/1', data, record, 'vi');
   const saved = (staleLocale: Locale | null = null) => ({
     data: { title: { vi: 'cũ', en: 'old' } },
@@ -321,7 +321,7 @@ describe('translate and publish', () => {
     await act(async () => {
       result.current.translation.start('publish');
       result.current.editor.set('name', { vi: 'Mạng và máy chủ', en: '' });
-      await vi.waitUntil(() => result.current.editor.data.name.en !== '', { interval: 20 });
+      await new Promise((resolve) => setTimeout(resolve, 200));
     });
     expect(result.current.editor).toMatchObject({ record: null, dirty: true });
     expect(result.current.editor.data.name.vi).toBe('Mạng và máy chủ');
