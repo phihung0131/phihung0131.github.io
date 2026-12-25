@@ -10,11 +10,10 @@ const HTML_ENTITIES: Record<string, string> = {
 export const escapeHtml = (value: string) =>
   value.replace(/[&<>"']/g, (char) => HTML_ENTITIES[char] ?? char);
 
-/** ASCII anchor: "Triển khai đầu tiên" becomes "trien-khai-dau-tien". */
 export const slugify = (value: string) =>
   value
     .toLowerCase()
-    .replaceAll('đ', 'd')
+    .replaceAll('\u0111', 'd')
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
     .replace(/[^a-z0-9]+/g, '-')
@@ -32,7 +31,6 @@ export const readingMinutes = (doc: DocNode) =>
 
 export type TextBlock = { type: 'paragraph'; text: string } | { type: 'list'; items: string[] };
 
-/** Plain text fields: blank lines separate paragraphs, and "- " lines become a list. */
 export function textBlocks(value: string): TextBlock[] {
   const blocks: TextBlock[] = [];
   let open = false;
@@ -52,5 +50,4 @@ export function textBlocks(value: string): TextBlock[] {
   return blocks;
 }
 
-/** JSON inside a script element must not be able to close that element. */
 export const jsonForScript = (value: unknown) => JSON.stringify(value).replaceAll('<', '\\u003c');

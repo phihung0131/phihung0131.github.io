@@ -9,7 +9,6 @@ import { Labeled } from '@/ui/labeled';
 import { childrenOf, descendantsOf, flatten } from './tree';
 import { useMovePage } from './use-move-page';
 
-/** Moving without drag and drop: choose a parent, then a place among its children. */
 export function MoveDialog({
   page,
   pages,

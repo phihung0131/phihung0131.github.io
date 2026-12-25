@@ -1,6 +1,5 @@
 name: Deploy site
 
-# The Worker starts this workflow when published content changes.
 on:
   workflow_dispatch:
   push:
@@ -10,7 +9,6 @@ on:
 permissions:
   contents: read
 
-# A newer run waits for the current one and replaces any other that is waiting.
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -29,12 +27,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
-      - run: pnpm install --frozen-lockfile --filter @portfolio/site...
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm rules --base "$BASE"
+        env:
+          BASE: ${{ github.event.before }}
       - run: pnpm --filter @portfolio/site build
         env:
           BUILD_TOKEN: ${{ secrets.BUILD_TOKEN }}

@@ -11,11 +11,9 @@ const MENU_HEIGHT = 288;
 type Props = {
   editor: Editor;
   blocks: BlockCommand[];
-  /** The editor asks here first. A true result means that the menu used the key. */
   onKey: RefObject<(event: KeyboardEvent) => boolean>;
 };
 
-/** Typing / lists the blocks. Focus stays in the text, so typing narrows the list. */
 export function SlashMenu({ editor, blocks, onKey }: Props) {
   const [query, setQuery] = useState<SlashQuery | null>(null);
   const [index, setIndex] = useState(0);
@@ -64,9 +62,7 @@ export function SlashMenu({ editor, blocks, onKey }: Props) {
     };
   });
 
-  // Tells screen readers which entry is chosen while the cursor stays in the text.
   useEffect(() => {
-    // The view exists only once the editor is mounted, which it is whenever the menu is open.
     if (!open) return;
     const { dom } = editor.view;
     dom.setAttribute('aria-activedescendant', `${id}-${index}`);
@@ -97,7 +93,6 @@ export function SlashMenu({ editor, blocks, onKey }: Props) {
           role="option"
           tabIndex={-1}
           aria-selected={itemIndex === index}
-          // Keeps focus, and with it the selection, in the editor.
           onPointerDown={(event) => event.preventDefault()}
           onClick={() => choose(block)}
           onKeyDown={() => {}}

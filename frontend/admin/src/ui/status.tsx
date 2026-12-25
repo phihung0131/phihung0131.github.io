@@ -4,7 +4,6 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 import { t } from '@/strings';
 
-/** Shape as well as colour tells the states apart. */
 const dots: Record<PublishStatus, string> = {
   draft: 'border border-edge',
   modified: 'border border-muted bg-linear-to-r from-muted from-50% to-transparent to-50%',

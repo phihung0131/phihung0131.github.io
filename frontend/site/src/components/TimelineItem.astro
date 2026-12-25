@@ -12,16 +12,14 @@ type Props = {
   locale: Locale;
   title: string;
   organization: string;
-  /** Logo or picture that stands under the dates. */
-  imageId: string | null;
-  /** A period, or a single month. */
+  logoId: string | null;
   date: Period | string | null;
   details?: string[];
   description?: string;
   tags?: string[];
   url?: string | null;
 };
-const { locale, title, organization, imageId, date, description, tags = [], url } = Astro.props;
+const { locale, title, organization, logoId, date, description, tags = [], url } = Astro.props;
 const s = useStrings(locale);
 const details = (Astro.props.details ?? []).filter(Boolean);
 const isPeriod = typeof date === 'object' && date !== null;
@@ -29,48 +27,69 @@ const when = isPeriod ? formatPeriod(date, locale) : date && formatYearMonth(dat
 const duration = isPeriod && formatDuration(date, now, locale);
 ---
 
-{/* The first column stays when there is no date, so that all titles line up. */}
-<li class="row">
+<li class="row" data-reveal="row">
   <div class="small text-muted">
     {when && <p class="date">{when}</p>}
     {duration && <p>{duration}</p>}
-    <Picture id={imageId} locale={locale} widths={[96, 192]} sizes="96px" alt="" class="image" />
   </div>
-  <div class="measure">
-    <h3 class="title">{title}</h3>
-    {
-      (organization || url) && (
-        <p>
-          {organization}
-          {url && (
-            <a href={url} rel="noopener noreferrer" class="link ml-2 inline-flex items-center gap-1">
-              {s.visitWebsite}
-              <span class="visually-hidden">: {organization || title}</span>
-              <Icon name="arrow-up-right" size={16} />
-            </a>
-          )}
-        </p>
-      )
-    }
-    {details.length > 0 && <p class="small text-muted">{details.join(', ')}</p>}
-    {description && <PlainText text={description} class="mt-3" />}
-    <Tags tags={tags} class="mt-4" />
+  <div class="min-w-0">
+    <div class="flex items-start justify-between gap-6">
+      <div class="measure min-w-0">
+        <h3 class="title">{title}</h3>
+        {
+          (organization || url) && (
+            <p>
+              {organization}
+              {url && (
+                <a href={url} rel="noopener noreferrer" class="link ml-2 inline-flex items-center gap-1">
+                  {s.visitWebsite}
+                  <span class="visually-hidden">: {organization || title}</span>
+                  <Icon name="arrow-up-right" size={16} />
+                </a>
+              )}
+            </p>
+          )
+        }
+        {details.length > 0 && <p class="small text-muted">{details.join(', ')}</p>}
+      </div>
+      <Picture
+        id={logoId}
+        locale={locale}
+        widths={[72, 144, 216]}
+        sizes="(min-width: 48rem) 72px, 56px"
+        alt=""
+        class="logo"
+      />
+    </div>
+    <div class="measure">
+      {description && <PlainText text={description} class="mt-3" />}
+      <Tags tags={tags} class="mt-4" />
+      <slot />
+    </div>
   </div>
 </li>
 
 <style>
   .date {
-    /* Sits on the same line as the larger title. */
     line-height: 1.75rem;
     color: var(--ink);
   }
-  .row :global(.image) {
-    max-width: 6rem;
-    margin-block: 0.75rem;
+  .row :global(.logo) {
+    flex: none;
+    width: 3.5rem;
+    height: 3.5rem;
+    overflow: hidden;
+    border: 1px solid var(--plate-line);
+    border-radius: 0.25rem;
+    background: var(--plate);
   }
-  .row :global(.image img) {
-    max-height: 3rem;
+  .row :global(.logo img) {
     object-fit: contain;
-    object-position: left;
+  }
+  @media (min-width: 48rem) {
+    .row :global(.logo) {
+      width: 4.5rem;
+      height: 4.5rem;
+    }
   }
 </style>

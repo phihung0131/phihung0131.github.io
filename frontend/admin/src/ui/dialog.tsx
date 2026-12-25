@@ -10,11 +10,13 @@ type Props = {
   onClose: () => void;
   title: string;
   description?: string;
-  size?: 'sm' | 'lg';
+  size?: 'sm' | 'md' | 'lg';
+  returnFocusTo?: string;
   footer?: ReactNode;
   children?: ReactNode;
 };
 
+const widths = { sm: 'sm:max-w-md', md: 'sm:max-w-2xl', lg: 'sm:max-w-4xl' };
 const overlay = 'fixed inset-0 z-40 bg-black/50 data-[state=open]:animate-[fade_120ms_ease-out]';
 
 export function Dialog({
@@ -23,6 +25,7 @@ export function Dialog({
   title,
   description,
   size = 'sm',
+  returnFocusTo,
   footer,
   children,
 }: Props) {
@@ -32,10 +35,16 @@ export function Dialog({
         <Radix.Overlay className={overlay} />
         <Radix.Content
           {...(description ? {} : { 'aria-describedby': undefined })}
+          onCloseAutoFocus={(event) => {
+            const target = returnFocusTo && document.getElementById(returnFocusTo);
+            if (!target) return;
+            event.preventDefault();
+            target.focus();
+          }}
           className={cn(
             'fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[92dvh] w-full flex-col rounded-t-lg border border-line bg-surface shadow-xl outline-none',
             'sm:top-1/2 sm:bottom-auto sm:-translate-y-1/2 sm:rounded-lg',
-            size === 'sm' ? 'sm:max-w-md' : 'sm:max-w-4xl',
+            widths[size],
           )}
         >
           <header className="flex items-start justify-between gap-3 px-5 pt-4 pb-2">
@@ -61,7 +70,6 @@ export function Dialog({
   );
 }
 
-/** A panel from the left edge: the menu on phones and tablets. */
 export function Sheet({
   open,
   onClose,

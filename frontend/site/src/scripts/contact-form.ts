@@ -54,8 +54,6 @@ function startForm(form: HTMLFormElement) {
 
   let captcha: 'idle' | 'loading' | 'ready' = 'idle';
 
-  // The bot check loads only when a visitor starts to use the form. After a failure, the next
-  // use of the form tries again.
   async function startCaptcha(area: HTMLElement) {
     if (captcha !== 'idle') return;
     captcha = 'loading';
@@ -89,7 +87,6 @@ function startForm(form: HTMLFormElement) {
     field.addEventListener('input', () => field.removeAttribute('aria-invalid'));
 
   function findInvalid() {
-    // The API trims values before it checks their length.
     for (const field of fields) field.value = field.value.trim();
     const invalid = fields.filter(
       (field) => !field.validity.valid || field.value.length < Math.max(field.minLength, 1),
@@ -138,7 +135,6 @@ function startForm(form: HTMLFormElement) {
     } catch {
       report('error', messages.failed);
     }
-    // A token works once, whatever the outcome.
     resetCaptcha();
   });
 }

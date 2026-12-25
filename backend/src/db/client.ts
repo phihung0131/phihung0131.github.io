@@ -6,7 +6,6 @@ export type Db = ReturnType<typeof connect>;
 
 export const isoTime = (ms: number) => new Date(ms).toISOString();
 
-/** Passes any number of values as one parameter, because D1 allows 100 per query. */
 export const inJsonList = (column: AnyColumn, values: readonly string[]): SQL =>
   sql`${column} in (select value from json_each(${JSON.stringify(values)}))`;
 

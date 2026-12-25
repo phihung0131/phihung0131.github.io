@@ -4,6 +4,7 @@ import { useStrings } from '../i18n/strings';
 import { hasBlog, type SectionKey, sections, siteInfo } from '../lib/content';
 import { homeSection, otherLocale, pagePath, swapLocale } from '../lib/paths';
 import Icon from './Icon.astro';
+import Mark from './Mark.astro';
 
 type Props = { locale: Locale };
 const { locale } = Astro.props;
@@ -12,13 +13,20 @@ const site = siteInfo(locale);
 const other = otherLocale(locale);
 const here = Astro.url.pathname;
 const section = (key: SectionKey, label: string, page?: string) =>
-  sections.includes(key) ? [{ href: homeSection(locale, key), label, page }] : [];
+  sections.includes(key) ? [{ href: homeSection(locale, key), label, page, key }] : [];
 const links = [
   ...section('experience', s.sections.experience),
   ...section('project', s.nav.projects, pagePath(locale, 'projects')),
   ...section('certificate', s.sections.certificate),
   ...(hasBlog
-    ? [{ href: pagePath(locale, 'blog'), label: s.nav.blog, page: pagePath(locale, 'blog') }]
+    ? [
+        {
+          href: pagePath(locale, 'blog'),
+          label: s.nav.blog,
+          page: pagePath(locale, 'blog'),
+          key: 'blog',
+        },
+      ]
     : []),
   ...section('contact', s.nav.contact),
 ];
@@ -26,15 +34,16 @@ const isCurrent = (page?: string) => page !== undefined && here.startsWith(page)
 ---
 
 <header class="header">
-  <div class="wrap flex h-full items-center justify-between gap-4">
-    <a href={pagePath(locale)} class="tap min-w-0 text-lg font-bold tracking-tight">
-      <span class="truncate">{site.logo}</span>
+  <div class="header-bar wrap flex h-full items-center justify-between gap-4">
+    <a href={pagePath(locale)} class="home-link">
+      <Mark size={30} />
+      <span class="visually-hidden">{site.logo}</span>
     </a>
     <div class="flex items-center">
       <nav aria-label={s.nav.main} class="wide-nav">
         {
-          links.map(({ href, label, page }) => (
-            <a href={href} class="nav-link" aria-current={isCurrent(page) ? 'true' : undefined}>
+          links.map(({ href, label, page, key }) => (
+            <a href={href} class="nav-link" aria-current={isCurrent(page) ? 'true' : undefined} data-section={key}>
               {label}
             </a>
           ))
@@ -73,7 +82,7 @@ const isCurrent = (page?: string) => page !== undefined && here.startsWith(page)
     <nav aria-label={s.nav.main} class="grid">
       {
         [{ href: pagePath(locale), label: s.nav.home }, ...links, { href: pagePath(locale, 'cv'), label: s.nav.cv }].map(({ href, label }) => (
-          <a href={href} class="heading py-2.5" data-close-dialog>
+          <a href={href} class="menu-link heading py-2.5" data-close-dialog>
             {label}
           </a>
         ))
@@ -88,7 +97,68 @@ const isCurrent = (page?: string) => page !== undefined && here.startsWith(page)
     top: 0;
     z-index: 20;
     height: var(--header);
+  }
+  .header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-bottom: 1px solid transparent;
     background: var(--paper);
+    transform-origin: top;
+    transition:
+      transform 0.45s var(--ease),
+      border-color 0.3s;
+  }
+  .header-bar {
+    transition: transform 0.45s var(--ease);
+  }
+  :global([data-scrolled]) .header::before {
+    border-color: var(--line);
+    transform: scaleY(0.78);
+  }
+  :global([data-scrolled]) .header-bar {
+    transform: translateY(-0.5rem);
+  }
+  .home-link {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-left: -0.4375rem;
+  }
+  .home-link :global(path) {
+    transition: transform 0.45s var(--ease);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .home-link:hover :global(.mark-p) {
+      transform: translateX(-3px);
+    }
+    .home-link:hover :global(.mark-h) {
+      transform: translateX(3px);
+    }
+    :global(.js:has([data-hero])) .home-link :global(.mark-p) {
+      animation: draw-p 0.7s var(--ease) both;
+    }
+    :global(.js:has([data-hero])) .home-link :global(.mark-h) {
+      animation: draw-h 0.7s var(--ease) 0.25s both;
+    }
+  }
+  @keyframes draw-p {
+    from {
+      clip-path: inset(100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes draw-h {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
   }
   .wide-nav {
     display: flex;
@@ -99,14 +169,23 @@ const isCurrent = (page?: string) => page !== undefined && here.startsWith(page)
     align-items: center;
     min-height: 2.75rem;
     padding-inline: 0.875rem;
+    position: relative;
     font-weight: 500;
-    text-underline-offset: 0.45em;
-    text-decoration-thickness: 2px;
-    text-decoration-color: var(--accent);
   }
-  .nav-link:hover,
-  .nav-link[aria-current] {
-    text-decoration-line: underline;
+  .nav-link::after {
+    content: "";
+    position: absolute;
+    inset: auto 0.875rem 0.45rem;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.45s var(--ease);
+  }
+  .nav-link:hover::after,
+  .nav-link[aria-current]::after {
+    transform: scaleX(1);
+    transform-origin: left;
   }
   .menu-button {
     margin-right: -0.5rem;
@@ -115,7 +194,6 @@ const isCurrent = (page?: string) => page !== undefined && here.startsWith(page)
     :global(.js) .wide-nav {
       display: none;
     }
-    /* Without JavaScript there is no menu, so the links take a second line. */
     :global(html:not(.js)) .header,
     :global(html:not(.js)) .header > div,
     :global(html:not(.js)) .wide-nav {
@@ -135,6 +213,38 @@ const isCurrent = (page?: string) => page !== undefined && here.startsWith(page)
     height: 100dvh;
     max-width: none;
     max-height: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .menu {
+      clip-path: inset(0 0 100%);
+      transition:
+        clip-path 0.5s var(--ease),
+        display 0.5s allow-discrete,
+        overlay 0.5s allow-discrete;
+    }
+    .menu[open] {
+      clip-path: inset(0);
+    }
+    @starting-style {
+      .menu[open] {
+        clip-path: inset(0 0 100%);
+      }
+    }
+    .menu[open] .menu-link {
+      animation: rise 0.6s var(--ease) 0.08s both;
+    }
+    .menu[open] .menu-link:nth-child(2) {
+      animation-delay: 0.13s;
+    }
+    .menu[open] .menu-link:nth-child(3) {
+      animation-delay: 0.18s;
+    }
+    .menu[open] .menu-link:nth-child(4) {
+      animation-delay: 0.23s;
+    }
+    .menu[open] .menu-link:nth-child(n + 5) {
+      animation-delay: 0.28s;
+    }
   }
   .menu-bar {
     display: flex;

@@ -1,6 +1,6 @@
 import { FieldGroup } from '@/fields/field';
 import { LocalizedField } from '@/fields/localized';
-import { MediaField } from '@/fields/media';
+import { LogoField } from '@/fields/logo';
 import { PeriodFields, UrlField } from '@/fields/simple';
 import { t } from '@/strings';
 import type { FormProps } from '.';
@@ -20,7 +20,7 @@ export function EducationForm({ editor: { bind } }: FormProps<'education'>) {
       </FieldGroup>
       <FieldGroup title={t.fields.groups.details}>
         <UrlField {...bind('url')} />
-        <MediaField {...bind('logoId')} />
+        <LogoField {...bind('logoId')} />
       </FieldGroup>
     </>
   );

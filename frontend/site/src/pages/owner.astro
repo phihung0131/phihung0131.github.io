@@ -1,0 +1,25 @@
+---
+import { LOCALES, OWNER_PAGE } from '@portfolio/contract';
+import { useStrings } from '../i18n/strings';
+import Bare from '../layouts/Bare.astro';
+import { siteInfo } from '../lib/content';
+import { readEnv } from '../lib/env';
+
+const { apiUrl } = readEnv();
+---
+
+<Bare title={siteInfo('vi').name}>
+  <meta slot="head" name="robots" content="noindex" />
+  <main
+    class="wrap grid min-h-svh content-center gap-6"
+    data-parameter={OWNER_PAGE.parameter}
+    data-admin={apiUrl && `${apiUrl}/`}
+  >
+    <h1 class="visually-hidden">{siteInfo('vi').name}</h1>
+    {LOCALES.map((locale) => <p lang={locale} class="measure">{useStrings(locale).ownerPage}</p>)}
+  </main>
+</Bare>
+
+<script>
+  import '../scripts/owner';
+</script>

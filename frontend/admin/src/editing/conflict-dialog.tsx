@@ -5,7 +5,6 @@ import { t } from '@/strings';
 import { Button } from '@/ui/button';
 import { Dialog } from '@/ui/dialog';
 
-/** Someone, or another tab, saved first. The author decides; nothing is overwritten. */
 export function ConflictDialog({
   open,
   text,

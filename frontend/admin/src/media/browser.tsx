@@ -11,7 +11,6 @@ import { Input } from '@/ui/input';
 import { Empty, Loaded } from '@/ui/state';
 import { useUpload } from './use-upload';
 
-/** SVG is accepted here because it becomes a PNG before the upload. */
 const IMAGE_TYPES = [
   ...MEDIA_LIMITS.types.filter((type) => type.startsWith('image/')),
   'image/svg+xml',
@@ -20,20 +19,23 @@ const IMAGE_TYPES = [
 type Props = {
   allowPdf: boolean;
   onSelect: (media: MediaRecord) => void;
-  /** Called when exactly one new file was uploaded, so that it can be used at once. */
   onUploaded?: (media: MediaRecord) => void;
+  onFile?: (file: File) => void;
   selectedId?: string | null;
 };
 
-/** Search, upload and choose. Used by the library screen and by the picker dialog. */
-export function MediaBrowser({ allowPdf, onSelect, onUploaded, selectedId }: Props) {
+export function MediaBrowser({ allowPdf, onSelect, onUploaded, onFile, selectedId }: Props) {
   const query = useMedia();
   const { upload, pending } = useUpload();
   const [search, setSearch] = useState('');
   const [dragging, setDragging] = useState(false);
   const input = useRef<HTMLInputElement>(null);
 
-  const add = async (files: Iterable<File>) => {
+  const add = async (files: FileList) => {
+    if (onFile) {
+      if (files[0]) onFile(files[0]);
+      return;
+    }
     const done = await upload(files);
     if (done.length === 1 && done[0]) onUploaded?.(done[0]);
   };
@@ -77,11 +79,11 @@ export function MediaBrowser({ allowPdf, onSelect, onUploaded, selectedId }: Pro
         <input
           ref={input}
           type="file"
-          multiple
+          multiple={!onFile}
           hidden
           accept={allowPdf ? `${IMAGE_TYPES},application/pdf` : IMAGE_TYPES}
           onChange={(event) => {
-            void add(event.target.files ?? []);
+            if (event.target.files) void add(event.target.files);
             event.target.value = '';
           }}
         />
@@ -97,7 +99,9 @@ export function MediaBrowser({ allowPdf, onSelect, onUploaded, selectedId }: Pro
           ? t.media.uploading(pending)
           : dragging
             ? t.media.dropActive
-            : t.media.dropHint}
+            : onFile
+              ? t.crop.pickerHint
+              : t.media.dropHint}
       </p>
       <Loaded query={query}>
         {(all) => {

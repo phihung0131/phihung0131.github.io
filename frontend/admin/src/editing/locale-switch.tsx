@@ -3,7 +3,6 @@ import { cn } from '@/lib/cn';
 import { t } from '@/strings';
 import type { RecordEditor } from './use-record-editor';
 
-/** Chooses the language to show where there is no room for both side by side. */
 export function LocaleSwitch<D extends object>({
   editor,
   className,

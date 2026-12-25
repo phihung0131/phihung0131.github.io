@@ -73,7 +73,6 @@ function PageEditor({ page }: { page: PageRecord }) {
             </Tabs.Trigger>
           ))}
         </Tabs.List>
-        {/* Stays mounted, so the cursor and the undo history survive a look at another tab. */}
         <Tabs.Content value="content" forceMount className="data-[state=inactive]:hidden">
           <PageContent editor={editor} />
         </Tabs.Content>

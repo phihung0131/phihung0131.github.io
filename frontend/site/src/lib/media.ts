@@ -27,16 +27,13 @@ export const findImage = (id: string | null) => (id ? imageById.get(id) : undefi
 const DEFAULT_WIDTHS = [480, 800, 1200, 1600];
 
 export type PictureOptions = {
-  /** Widths to generate. Those above the original are skipped. One shared set keeps builds short. */
   widths?: number[];
   sizes: string;
-  /** Defaults to the description stored with the file. Use '' when the image is decorative. */
   alt?: string;
   locale: Locale;
   eager?: boolean;
 };
 
-/** Returns an empty string when the file is missing or is not an image. */
 export async function pictureHtml(id: string | null, options: PictureOptions): Promise<string> {
   const src = findImage(id);
   if (!src || !id) return '';
@@ -58,7 +55,6 @@ export async function pictureHtml(id: string | null, options: PictureOptions): P
   );
 }
 
-/** Address of an attached file, such as a certificate scan. */
 export async function fileUrl(id: string | null): Promise<string | null> {
   if (!id) return null;
   const image = imageById.get(id);

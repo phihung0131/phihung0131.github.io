@@ -15,7 +15,6 @@ function apply(technology: string) {
   if (status) status.textContent = count === 1 ? one : many.replace('0', String(count));
 }
 
-/** The choice stays in the address, so that a filtered list can be shared. */
 function choose(technology: string) {
   const url = new URL(location.href);
   if (technology) url.searchParams.set('tech', technology);

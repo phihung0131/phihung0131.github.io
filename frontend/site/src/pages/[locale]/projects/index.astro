@@ -12,7 +12,6 @@ type Props = { locale: Locale };
 const { locale } = Astro.props;
 const strings = useStrings(locale);
 const s = strings.project;
-/** A technology used only once would filter the list down to a single row, so it is not offered. */
 const uses = Map.groupBy(
   projects.flatMap((project) => project.tags),
   (tag) => tag,

@@ -1,14 +1,16 @@
 import type { MediaRecord } from '@portfolio/contract';
 import { ArrowLeft, ArrowRight, FileText, ImagePlus, X } from 'lucide-react';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { fieldId } from '@/editing/focus';
 import { mediaUrl } from '@/lib/api';
+import { cn } from '@/lib/cn';
 import { useMedia } from '@/lib/queries';
 import { MediaPicker } from '@/media/picker';
 import { t } from '@/strings';
 import { Button, IconButton } from '@/ui/button';
 import { type FieldProps, useFieldError } from './context';
 import { FieldLabel, FieldNote } from './field';
+import { useFileTarget } from './use-file-target';
 
 export function MediaThumb({ id, className }: { id: string; className: string }) {
   const record = useMedia().data?.find((item) => item.id === id);
@@ -33,13 +35,34 @@ export function MediaField({
   value,
   onChange,
   allowPdf = false,
-}: FieldProps<string | null> & { allowPdf?: boolean }) {
+  hint,
+  actions,
+  onFile,
+}: FieldProps<string | null> & {
+  allowPdf?: boolean;
+  hint?: string;
+  actions?: ReactNode;
+  onFile?: (file: File) => void;
+}) {
   const [picking, setPicking] = useState(false);
   const record = useMedia().data?.find((item) => item.id === value);
   const error = useFieldError(name);
   const choose = allowPdf ? t.fields.chooseFile : t.fields.chooseImage;
+  const takeFile =
+    onFile &&
+    ((file: File) => {
+      setPicking(false);
+      onFile(file);
+    });
+  const { dragging, ...target } = useFileTarget(takeFile);
   return (
-    <div className="flex min-w-0 flex-col gap-1.5">
+    <div
+      {...target}
+      className={cn(
+        'flex min-w-0 flex-col gap-1.5 rounded-md outline-none',
+        dragging && 'bg-glass ring-2 ring-accent ring-offset-4 ring-offset-surface',
+      )}
+    >
       <FieldLabel name={name} id={`${fieldId(name)}-label`} />
       <div className="flex items-center gap-3">
         {value && <MediaThumb id={value} className="size-20 shrink-0 rounded-md border" />}
@@ -55,6 +78,7 @@ export function MediaField({
               <ImagePlus />
               {value ? t.fields.change : choose}
             </Button>
+            {value && actions}
             {value && (
               <Button size="sm" variant="ghost" onClick={() => onChange(null)}>
                 {t.fields.remove}
@@ -63,9 +87,10 @@ export function MediaField({
           </div>
         </div>
       </div>
-      <FieldNote id={`${fieldId(name)}-note`} error={error} />
+      <FieldNote id={`${fieldId(name)}-note`} error={error} hint={hint} />
       {picking && (
         <MediaPicker
+          onFile={takeFile}
           allowPdf={allowPdf}
           onClose={() => setPicking(false)}
           onPick={(media: MediaRecord) => {

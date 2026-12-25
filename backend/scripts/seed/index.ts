@@ -1,4 +1,3 @@
-/** Replaces all content in the LOCAL database with fictional demo content. */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { getPlatformProxy } from 'wrangler';

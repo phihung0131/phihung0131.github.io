@@ -5,7 +5,6 @@ import { ApiFailure } from '../lib/errors';
 import { isSkippedSentence, isUsable } from './check';
 
 const LANGUAGES: Record<Locale, string> = { vi: 'Vietnamese', en: 'English' };
-/** Covers both attempts. The longest request takes about a minute. */
 const TIMEOUT = 120_000;
 const MAX_OUTPUT_TOKENS = 8000;
 
@@ -36,7 +35,6 @@ Rules:
   }
 - Translate headings and table cells as short as the originals.`;
 
-/** One key per block. The schema makes the model answer every key, so none can shift or vanish. */
 function buildInput(from: Locale, to: Locale, blocks: ReadonlyMap<string, string>) {
   const keys = [...blocks.keys()];
   const schema = {
@@ -52,7 +50,6 @@ function buildInput(from: Locale, to: Locale, blocks: ReadonlyMap<string, string
     ],
     temperature: 0.2,
     max_completion_tokens: MAX_OUTPUT_TOKENS,
-    // Reasoning made no visible difference to the result, for three times the cost.
     chat_template_kwargs: { enable_thinking: false },
     response_format: {
       type: 'json_schema',
@@ -61,7 +58,6 @@ function buildInput(from: Locale, to: Locale, blocks: ReadonlyMap<string, string
   };
 }
 
-/** Logs the error code only, because a message could repeat the text. */
 function handleModelError(error: unknown): void {
   const message = error instanceof Error ? error.message : '';
   const code = /\b\d{4}\b/.exec(message)?.[0] ?? 'unknown';
@@ -69,7 +65,6 @@ function handleModelError(error: unknown): void {
   if (code === '3036' || /daily free allocation/i.test(message)) throw quotaUsedUp();
 }
 
-/** Returns what the model answered, or nothing when the answer cannot be read. */
 async function ask(
   ai: NonNullable<Env['AI']>,
   model: string,
@@ -81,16 +76,11 @@ async function ask(
     const content: unknown = JSON.parse(reply.choices[0]?.message.content ?? '');
     return new Map(Object.entries(z.record(z.string(), z.unknown()).parse(content)));
   } catch (error) {
-    // A reply that is not the expected JSON is no error of the model service.
     if (!(error instanceof SyntaxError || error instanceof z.ZodError)) handleModelError(error);
     return new Map();
   }
 }
 
-/**
- * Asks once for everything, and once more for the blocks that came back unusable. A small
- * second request succeeds where a block was lost among many others.
- */
 export async function translate(env: Env, request: TranslateRequest): Promise<string[]> {
   if (!env.AI || !env.TRANSLATE_MODEL) throw failed();
   const signal = AbortSignal.timeout(TIMEOUT);
@@ -102,7 +92,6 @@ export async function translate(env: Env, request: TranslateRequest): Promise<st
     for (const [key, source] of open) {
       const answer = answers.get(key);
       if (typeof answer !== 'string' || !isUsable(source, answer)) continue;
-      // On the second attempt an unchanged sentence is taken as intended.
       if (attempt === 1 && isSkippedSentence(source, answer)) continue;
       done.set(key, answer.trim().normalize('NFC'));
       open.delete(key);

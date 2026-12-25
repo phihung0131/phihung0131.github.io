@@ -13,7 +13,6 @@ import { createTranslator } from './translator';
 type Goal = 'publish' | 'preview';
 type Progress = { done: number; total: number };
 
-/** Fills in the other language on request, in every editor. */
 export function useTranslation<D extends object>(
   editor: RecordEditor<D>,
   labels: Record<string, string>,
@@ -44,7 +43,6 @@ export function useTranslation<D extends object>(
         vi: translator('en', 'vi'),
       });
     } catch (error) {
-      // One failure ends the whole translation, so what is still running is of no use.
       controller.abort();
       throw error;
     } finally {
@@ -66,7 +64,6 @@ export function useTranslation<D extends object>(
     });
   };
   const start = (goal: Goal) => {
-    // A required field that is empty in both languages would stop the publishing afterwards.
     const isStuck = editor.missing.some(({ field }) => !tasks.some((task) => task.field === field));
     if (goal === 'publish' && isStuck) return void editor.publish();
     if (tasks.some((task) => task.replaces)) setAsking(goal);
@@ -120,7 +117,6 @@ export function useTranslation<D extends object>(
           max={progress?.total || 1}
           className={cn(
             'mt-4 h-1.5 w-full appearance-none overflow-hidden rounded-sm bg-ink/10 [&::-moz-progress-bar]:bg-accent [&::-webkit-progress-bar]:bg-transparent [&::-webkit-progress-value]:bg-accent',
-            // The first answer takes a while, so show that something is going on.
             !progress?.done && 'animate-pulse bg-accent/50',
           )}
         />

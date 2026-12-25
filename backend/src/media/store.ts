@@ -39,7 +39,6 @@ const cleanName = (name: string) =>
 
 type PixelSize = { width: number | null; height: number | null };
 
-/** Checks and cleans a file. Writes nothing. `browserSize` fills in what the format hides. */
 export async function prepareMedia(
   file: File,
   browserSize: PixelSize = { width: null, height: null },
@@ -89,7 +88,6 @@ export async function changeAlt(db: Db, id: string, alt: MediaRecord['alt']): Pr
   return toMediaRecord(row);
 }
 
-/** Searches drafts, published copies, the trash and revisions, in the same statement that deletes. */
 export async function deleteMedia(env: Env, db: Db, id: string): Promise<void> {
   const unused = sql`not exists (
       select 1 from entries where instr(data, ${id}) or instr(published_data, ${id}))

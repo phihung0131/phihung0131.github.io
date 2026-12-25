@@ -28,7 +28,6 @@ const pageTreeSchema: z.ZodType<PageNode[]> = z.array(
   }),
 );
 
-/** Gives each distinct file one record, however often it is used. */
 class Files {
   readonly #prepared = new Map<string, ReturnType<typeof prepareMedia>>();
   constructor(readonly readFile: (name: string) => File) {}
@@ -45,7 +44,6 @@ class Files {
   all = () => Promise.all(this.#prepared.values());
 }
 
-/** Replaces file names with media ids at every depth, because documents hold images too. */
 async function withMediaIds(value: unknown, files: Files): Promise<unknown> {
   if (Array.isArray(value)) return Promise.all(value.map((item) => withMediaIds(item, files)));
   if (typeof value !== 'object' || value === null) return value;
@@ -116,7 +114,6 @@ async function readPages(
   return rows;
 }
 
-/** Checks everything before anything is written. */
 export async function buildContent(
   entries: unknown,
   pages: unknown,

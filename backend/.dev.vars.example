@@ -1,20 +1,14 @@
-# Copy to .dev.vars for local work. In production, set each secret with `wrangler secret put NAME`.
 
-# Local only. Never set DEV_LOGIN in production.
 DEV_LOGIN=true
 ADMIN_ORIGIN=http://localhost:5173
 SITE_ORIGIN=http://localhost:4321
 
-# Comma-separated Google accounts that may sign in. The first one is used by the local sign-in.
 ADMIN_EMAILS=owner@example.com
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
 
-# At least 32 characters: openssl rand -hex 32
 BUILD_TOKEN=
 
-# Cloudflare's public test secret, which accepts every token.
 TURNSTILE_SECRET=1x0000000000000000000000000000000AA
 
-# Fine-grained token for this repository only, with Actions write. Empty turns deploys off.
 GITHUB_TOKEN=

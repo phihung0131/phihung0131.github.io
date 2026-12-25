@@ -13,7 +13,6 @@ import { translateText } from './text';
 import type { Translate } from './translator';
 
 type Localized = LocalizedText | { vi: DocNode; en: DocNode };
-/** `replaces` marks text that the author wrote or corrected, so it needs a question first. */
 export type Task = { field: string; to: Locale; replaces: boolean };
 
 export const otherLocale = (locale: Locale): Locale => (locale === 'vi' ? 'en' : 'vi');
@@ -33,7 +32,6 @@ function planField(
   if (!only) return null;
   if (filled.length === 1) {
     const to = otherLocale(only);
-    // Text that was just removed on purpose does not come back.
     return saved && isFilled(saved[to]) ? null : { to, replaces: false };
   }
   const to = otherLocale(writing);
@@ -42,14 +40,12 @@ function planField(
   if (stateOf(to) === 'outdated') return { to, replaces: false };
   if (LOCALES.some((locale) => stateOf(locale) === 'current')) return null;
   if (!saved) return null;
-  // A change in the other language is a correction by hand, so nothing follows from it.
   if (changedLocales(now, saved).includes(to)) return null;
   return stale === to || changedLocales(now, saved).length > 0 ? { to, replaces: true } : null;
 }
 
 type Saved = { data: object; staleLocale: Locale | null } | null;
 
-/** True when only the language that the author does not write in was changed. */
 export function isCorrection(data: object, record: Saved, writing: Locale): boolean {
   if (!record || record.staleLocale === writing) return false;
   const saved = new Map(Object.entries(record.data));
@@ -59,7 +55,6 @@ export function isCorrection(data: object, record: Saved, writing: Locale): bool
   return changed.length > 0 && !changed.includes(writing);
 }
 
-/** What has to be translated before both languages say the same again. */
 export function planTranslation(
   scope: string,
   data: object,
@@ -81,10 +76,6 @@ export function planTranslation(
   });
 }
 
-/**
- * Resolves once every task is done, to a change that puts the translations into the data of that
- * moment. The source language may have been edited meanwhile and stays as it is.
- */
 export async function translateFields<D extends object>(
   scope: string,
   data: D,

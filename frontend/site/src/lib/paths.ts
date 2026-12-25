@@ -6,7 +6,6 @@ export function withBase(base: string, path: string): string {
   return `/${[trimSlashes(base), path.replace(/^\/+/, '')].filter(Boolean).join('/')}`;
 }
 
-/** Path of a file or page, including BASE_PATH. */
 export const sitePath = (path: string) => withBase(import.meta.env.BASE_URL, path);
 
 export const pagePath = (locale: Locale, ...segments: string[]) =>
@@ -19,7 +18,6 @@ export const otherLocale = (locale: Locale): Locale => (locale === 'vi' ? 'en' :
 export const isLocale = (value: string | undefined): value is Locale =>
   LOCALES.includes(value as Locale);
 
-/** The same page in another language. Slugs are shared, so only the first segment changes. */
 export function swapLocale(pathname: string, base: string, to: Locale): string {
   const root = withBase(base, '/').replace(/\/?$/, '/');
   const [, ...rest] = pathname.slice(root.length).split('/');

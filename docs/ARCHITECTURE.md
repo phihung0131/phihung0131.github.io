@@ -10,7 +10,7 @@
 | `frontend/site` | GitHub Pages | Public site. Static HTML in `/vi/` and `/en/` |
 
 The site build downloads one snapshot of published content, plus its media, and writes plain files.
-A visitor never needs the API to read the site. Only the contact form calls it.
+A visitor never needs the API to read the site. Only the contact form and the visit counter call it.
 
 ## Rules
 
@@ -31,6 +31,7 @@ JSON everywhere except uploads. Errors use `ApiError`. Lists return arrays.
 | Method and path | Notes |
 |---|---|
 | `POST /api/public/contact` | `contactMessageSchema`. Turnstile, rate limit, CORS for `SITE_ORIGIN` only. 204 |
+| `POST /api/public/visits` | `visitSchema`. Rate limit, CORS for `SITE_ORIGIN` only, no visitor data stored. Always 204 when valid |
 
 ### Build (`Authorization: Bearer BUILD_TOKEN`)
 
@@ -45,7 +46,7 @@ JSON everywhere except uploads. Errors use `ApiError`. Lists return arrays.
 |---|---|
 | `GET /api/auth/google/start` | state, nonce and PKCE; redirects to Google |
 | `GET /api/auth/google/callback` | checks the verified email against `ADMIN_EMAILS`; redirects to `/` or `/login?error=denied` |
-| `GET /api/auth/me` | `{ email, csrfToken }` or 401 |
+| `GET /api/auth/me` | `{ email, csrfToken, siteUrl, expiresAt }` or 401 |
 | `POST /api/auth/logout` | 204 |
 | `GET /api/auth/dev` | exists only when `DEV_LOGIN=true` and the request host is localhost |
 
@@ -83,7 +84,8 @@ JSON everywhere except uploads. Errors use `ApiError`. Lists return arrays.
 | `GET /messages`, `PUT /messages/:id`, `DELETE /messages/:id` | `{ read }` | `MessageRecord` |
 | `GET /sessions`, `DELETE /sessions/:id` | | `SessionRecord[]`, 204 |
 | `GET /audit` | | `AuditRecord[]`, latest 200 |
-| `GET /backup` | | JSON download of all content, without media files, sessions or messages |
+| `GET /backup` | | JSON download of all content, without media files, sessions or messages. Holds daily visit totals |
+| `GET /visits` | | `VisitStats` |
 | `POST /translate` | `translateSchema` | `TranslateReply`. Workers AI. Nothing is stored. Failure or an unusable reply gives 502 `translation_failed`; a used-up daily allowance gives 503 with the same code |
 | `POST /deploy` | | `DeployState` |
 

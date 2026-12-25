@@ -34,7 +34,6 @@ export function CreatePageDialog({
   const store = useStorePage();
   const [title, setTitle] = useState(emptyPage.title);
   const [typedSlug, setTypedSlug] = useState<string | null>(null);
-  // Until it is typed by hand the address follows the title.
   const slug = typedSlug ?? toSlug(title.vi || title.en);
 
   const create = useMutation({

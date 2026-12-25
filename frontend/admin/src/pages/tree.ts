@@ -4,12 +4,10 @@ type Node = Pick<PageSummary, 'id' | 'parentId' | 'position'>;
 export type Drop = 'before' | 'inside' | 'after';
 export type Target = { parentId: string | null; index: number };
 
-/** Children of a page in order; null gives the spaces. */
 export function childrenOf<T extends Node>(pages: readonly T[], parentId: string | null): T[] {
   return pages.filter((page) => page.parentId === parentId).sort((a, b) => a.position - b.position);
 }
 
-/** Parents from the space down to the direct parent. */
 export function ancestorsOf<T extends Node>(pages: readonly T[], id: string): T[] {
   const byId = new Map(pages.map((page) => [page.id, page]));
   const path: T[] = [];
@@ -25,7 +23,6 @@ export function descendantsOf<T extends Node>(pages: readonly T[], id: string): 
   return childrenOf(pages, id).flatMap((child) => [child, ...descendantsOf(pages, child.id)]);
 }
 
-/** Every page in reading order, with its depth. */
 export function flatten<T extends Node>(
   pages: readonly T[],
   parentId: string | null = null,
@@ -37,10 +34,6 @@ export function flatten<T extends Node>(
   ]);
 }
 
-/**
- * Where a page goes when it is dropped on another one. The index counts the new siblings
- * without the moved page. Null means that the move is impossible or changes nothing.
- */
 export function resolveDrop(
   pages: readonly Node[],
   activeId: string,
@@ -61,6 +54,5 @@ export function resolveDrop(
   return parentId === active.parentId && index === currentIndex ? null : { parentId, index };
 }
 
-/** Parents that keep a page away from readers. */
 export const blockingAncestors = (pages: readonly PageSummary[], id: string) =>
   ancestorsOf(pages, id).filter((page) => page.visibility !== 'public' || page.status === 'draft');

@@ -6,6 +6,7 @@ import { contactRoutes } from './contact';
 import type { AppEnv } from './env';
 import { handleError, notFound } from './lib/errors';
 import { adminPageHeaders, apiHeaders } from './lib/headers';
+import { visitRoutes } from './visits/routes';
 
 const api = new Hono<AppEnv>()
   .use(apiHeaders)
@@ -14,6 +15,7 @@ const api = new Hono<AppEnv>()
     if (!c.res.headers.has('Cache-Control')) c.header('Cache-Control', 'no-store');
   })
   .route('/public/contact', contactRoutes)
+  .route('/public/visits', visitRoutes)
   .route('/build', buildRoutes)
   .route('/auth', authRoutes)
   .route('/admin', adminRoutes)
@@ -26,7 +28,6 @@ export const app = new Hono<AppEnv>()
   .route('/api', api)
   .get('*', adminPageHeaders, async (c) => {
     const asset = await c.env.ASSETS.fetch(c.req.raw);
-    // The headers of the original are read-only, and the middleware adds to them.
     return new Response(asset.body, asset);
   })
   .notFound((c) => handleError(notFound(), c));

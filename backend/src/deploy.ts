@@ -26,13 +26,11 @@ async function dispatchWorkflow(env: Env): Promise<string | null> {
   }
 }
 
-/** Never throws: content that is already saved stays saved when the site build cannot start. */
 export async function requestDeploy(env: Env): Promise<DeployState> {
   if (!env.GITHUB_TOKEN || !env.GITHUB_REPO || !env.GITHUB_WORKFLOW)
     return { status: 'not_configured', message: 'Automatic deploys are not configured' };
   const problem = await dispatchWorkflow(env);
   const db = connect(env.DB);
-  // The admin app warns while the newest of these two records is a failure.
   if (!problem) {
     await recordAudit(db, 'deploy.queued', env.GITHUB_WORKFLOW);
     return { status: 'queued', message: 'The site build was requested' };
@@ -41,7 +39,6 @@ export async function requestDeploy(env: Env): Promise<DeployState> {
   return { status: 'failed', message: problem };
 }
 
-/** For routes whose response has no room for a DeployState. */
 export function deployInBackground(c: Context<AppEnv>): void {
   c.executionCtx.waitUntil(requestDeploy(c.env));
 }

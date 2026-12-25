@@ -1,5 +1,5 @@
-/* Article content. The markup comes from lib/render-doc.ts. */
 .prose {
+  max-width: 46rem;
   font-size: 1.0625rem;
   line-height: 1.75;
 }
@@ -15,7 +15,7 @@
 }
 .prose h2 {
   margin-top: 2.2em;
-  font-size: 1.625rem;
+  font-size: clamp(1.375rem, 2.15vw, 1.875rem);
 }
 .prose h3 {
   margin-top: 2em;
@@ -66,7 +66,7 @@
   padding: 0.1em 0.35em;
   background: var(--glass);
   font-family: var(--font-mono);
-  font-size: 0.875em;
+  font-size: 0.9em;
 }
 
 .prose .tasks {
@@ -144,7 +144,7 @@
   padding-left: 1.25rem;
   border-bottom: 1px solid #2f3a39;
   color: #a9b4b1;
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
 }
 .code-copy {
   min-width: 5.5rem;
@@ -158,7 +158,7 @@
   overflow-x: auto;
   padding: 1.1rem 1.25rem 1.3rem;
   font-family: var(--font-mono);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   line-height: 1.7;
   tab-size: 4;
 }
@@ -192,7 +192,7 @@
   width: 100%;
   min-width: 36rem;
   border-collapse: collapse;
-  font-size: 1rem;
+  font-size: 0.9375rem;
   line-height: 1.5;
 }
 .prose :is(th, td) {

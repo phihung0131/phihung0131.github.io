@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 import { content } from './integrations/content';
 import { readEnv } from './src/lib/env';
+import { pageTransitionCss } from './src/lib/page-transition';
 import { themeScript } from './src/lib/theme-script';
 
 const isSync = process.argv.includes('check') || process.argv.includes('sync');
@@ -37,22 +38,20 @@ export default defineConfig({
         "font-src 'self'",
         `form-action 'none'`,
         `frame-src ${hasForm ? TURNSTILE : "'none'"}`,
-        `connect-src ${only("'self'", hasForm && env.apiUrl, env.analyticsToken && 'https://cloudflareinsights.com')}`,
+        `connect-src ${only("'self'", env.apiUrl, env.analyticsToken && 'https://cloudflareinsights.com')}`,
       ],
       scriptDirective: {
         hashes: [sha256(themeScript)],
         resources: [
           "'self'",
-          // Pagefind compiles its search index reader from WebAssembly.
           "'wasm-unsafe-eval'",
           ...(hasForm ? [TURNSTILE] : []),
           ...(env.analyticsToken ? ['https://static.cloudflareinsights.com'] : []),
         ],
       },
-      styleDirective: { resources: ["'self'"] },
+      styleDirective: { resources: ["'self'"], hashes: [sha256(pageTransitionCss)] },
     },
   },
-  // Articles are highlighted in lib/highlight.ts, without style attributes.
   markdown: { syntaxHighlight: false },
   devToolbar: { enabled: false },
   vite: { plugins: [tailwindcss()], build: { assetsInlineLimit: 0 } },

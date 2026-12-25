@@ -1,6 +1,5 @@
 import sharp from 'sharp';
 
-/** Placeholder pictures drawn from simple shapes. Nothing here shows a real place or brand. */
 const INK = '#121819';
 const CONCRETE = '#d5d9d7';
 const SHADE = '#aeb6b3';

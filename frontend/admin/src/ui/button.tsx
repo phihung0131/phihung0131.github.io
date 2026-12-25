@@ -34,7 +34,6 @@ export function Button({ variant, size, asChild, className, ...props }: Props) {
 
 type IconButtonProps = Omit<Props, 'size' | 'aria-label'> & { label: string };
 
-/** An icon on its own always has a name for screen readers and a tooltip for everyone else. */
 export function IconButton({ label, variant = 'ghost', ...props }: IconButtonProps) {
   return <Button size="icon" variant={variant} aria-label={label} title={label} {...props} />;
 }

@@ -5,10 +5,9 @@ import type {
   EntryRecord,
   MessageRecord,
   PageRecord,
+  VisitStats,
 } from '@portfolio/contract';
 import { SECTION_KEYS } from '@portfolio/contract';
-
-/** Fictional content. No person, company or page here is real. */
 
 const both = (vi: string, en = vi) => ({ vi, en });
 const none = both('');
@@ -261,3 +260,27 @@ export const seedMessages = (): MessageRecord[] => [
     createdAt: ago(4),
   },
 ];
+
+export function seedVisits(): VisitStats {
+  const days = Array.from({ length: 30 }, (_, index) => {
+    const visits = [3, 5, 0, 8, 12, 7, 4][index % 7] ?? 0;
+    const date = new Date(Date.now() - (29 - index) * 86_400_000).toISOString().slice(0, 10);
+    return { date, visits, views: visits * 3 };
+  });
+  const sum = (count: number) => ({
+    visits: days.slice(-count).reduce((total, day) => total + day.visits, 0),
+    views: days.slice(-count).reduce((total, day) => total + day.views, 0),
+  });
+  return {
+    today: sum(1),
+    last7Days: sum(7),
+    last30Days: sum(30),
+    total: { visits: 1284, views: 3907 },
+    days,
+    topPages: [
+      { path: '/', views: 210 },
+      { path: '/blog/ghi-chu/mang/vlan', views: 74 },
+      { path: '/projects/kestrel', views: 31 },
+    ],
+  };
+}

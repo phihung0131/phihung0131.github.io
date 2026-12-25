@@ -30,7 +30,6 @@ export const CONTACT_TYPES = [
   'website',
 ] as const;
 
-/** Every editable portfolio record. `profile` and `settings` are singletons. */
 export const entrySchemas = {
   profile: z.strictObject({
     fullName: localizedText(120),
@@ -126,7 +125,6 @@ export const entrySchemas = {
     .strictObject({
       type: z.enum(CONTACT_TYPES),
       label: localizedText(80),
-      /** Email address, phone number (also used for Zalo) or https URL, depending on `type`. */
       value: z.string().trim().min(1).max(300),
     })
     .superRefine((c, ctx) => {

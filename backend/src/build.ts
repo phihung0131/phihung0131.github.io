@@ -27,10 +27,6 @@ const mediaIdsOf = (rows: { publishedMedia: string | null }[]) => [
   ...new Set(rows.flatMap((row) => JSON.parse(row.publishedMedia ?? '[]') as string[])),
 ];
 
-/**
- * Joins the stored JSON text without parsing it, because parsing and printing a whole site
- * again could pass the 10 ms of CPU time that a request may use.
- */
 export async function buildSnapshot(db: Db): Promise<string> {
   const [entryRows, pageRows] = await db.batch([
     db
@@ -80,12 +76,10 @@ export async function buildSnapshot(db: Db): Promise<string> {
       position: row.position,
       slug: row.slug,
       publishedAt: isoTime(row.publishedAt ?? 0),
-      // The time of the last publication. The time of the last draft is nobody's business.
       updatedAt: isoTime(row.lastPublishedAt ?? 0),
     };
     return `${JSON.stringify(head).slice(0, -1)},"data":${row.publishedData}}`;
   });
-  // The name that the owner gave the file can say more than the file itself.
   const mediaItems: MediaRecord[] = mediaRows.map((row) =>
     toMediaRecord({ ...row, filename: `${row.id}.${row.mime.split('/')[1]}` }),
   );

@@ -27,7 +27,6 @@ type QueryLike<T> = {
   refetch: () => unknown;
 };
 
-/** Shows the loading and error states of a query, and its data once there is some. */
 export function Loaded<T>({
   query,
   children,

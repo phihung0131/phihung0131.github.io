@@ -3,6 +3,7 @@ import type { Locale } from '@portfolio/contract';
 import { useStrings } from '../../i18n/strings';
 import { entries } from '../../lib/content';
 import CertificateItem from '../CertificateItem.astro';
+import Icon from '../Icon.astro';
 import Section from '../Section.astro';
 
 type Props = { locale: Locale };
@@ -23,6 +24,7 @@ const others = certificates.slice(6);
         <summary class="link tap">
           <span class="when-closed">{s.certificate.all(certificates.length)}</span>
           <span class="when-open">{s.certificate.fewer}</span>
+          <Icon name="chevron" size={18} />
         </summary>
         <ul class="certificates others">
           {others.map((item) => (
@@ -38,7 +40,6 @@ const others = certificates.slice(6);
   .certificates {
     display: grid;
     gap: 0 3rem;
-    /* The padding of the first row would push it below the heading. */
     margin-top: -1rem;
   }
   .others {
@@ -50,6 +51,34 @@ const others = certificates.slice(6);
   }
   summary::-webkit-details-marker {
     display: none;
+  }
+  summary :global(svg) {
+    transform: rotate(90deg);
+  }
+  details[open] summary :global(svg) {
+    transform: rotate(-90deg);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    details[open] .others {
+      animation: unfold 0.7s var(--ease);
+    }
+    details[open] .others > :global(*) {
+      animation: rise 0.7s var(--ease) both;
+    }
+    details[open] .others > :global(:nth-child(n + 3)) {
+      animation-delay: 0.07s;
+    }
+    details[open] .others > :global(:nth-child(n + 5)) {
+      animation-delay: 0.14s;
+    }
+  }
+  @keyframes unfold {
+    from {
+      clip-path: inset(0 0 100%);
+    }
+    to {
+      clip-path: inset(0);
+    }
   }
   details[open] .when-closed,
   details:not([open]) .when-open {

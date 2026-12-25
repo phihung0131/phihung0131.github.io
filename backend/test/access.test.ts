@@ -4,7 +4,6 @@ import { ADMIN, Admin, BUILD_TOKEN, call, expectError, SITE } from './helpers';
 
 const ID = '3f0c1f43-6f0e-4a0b-9d57-0d5c7f1f2a11';
 
-/** Read from the router, so a new route is covered without editing this file. */
 const routes = adminRoutes.routes
   .filter((route) => route.method !== 'ALL')
   .map(({ method, path }) => ({
@@ -90,6 +89,9 @@ describe('responses', () => {
   it('protect the admin pages', async () => {
     const response = await call('/pages/some-page');
     expect(response.headers.get('Content-Security-Policy')).toContain("script-src 'self'");
+    expect(response.headers.get('Content-Security-Policy')).toContain(
+      `connect-src 'self' ${SITE};`,
+    );
     expect(response.headers.get('X-Frame-Options')).toBe('DENY');
     await response.body?.cancel();
   });

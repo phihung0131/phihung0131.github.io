@@ -4,10 +4,8 @@ import { t } from '@/strings';
 import { Button } from '@/ui/button';
 import { Dialog } from '@/ui/dialog';
 
-/** Navigation state for leaving a record that no longer exists, where saving would be refused. */
 export const WITHOUT_ASKING = { withoutAsking: true };
 
-/** Asks before unsaved changes are left behind. */
 export function LeaveGuard({
   isDirty,
   onSave,

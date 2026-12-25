@@ -9,6 +9,9 @@ A bilingual (Vietnamese and English) portfolio with a Confluence-like blog. The 
 | [`backend`](backend) | API: Hono on Cloudflare Workers, D1, KV |
 | [`backend/contract`](backend/contract) | Schemas and types shared by all parts |
 
+- [Rules and working order](AGENTS.md) (Vietnamese). Read this first
+- [Feature map](docs/FEATURES.md) (Vietnamese)
+- [Decisions](docs/DECISIONS.md) (Vietnamese)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Setup and operation](docs/SETUP.md) (Vietnamese)
 

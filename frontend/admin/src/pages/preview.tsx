@@ -5,7 +5,6 @@ import { mediaUrl } from '@/lib/api';
 import { t } from '@/strings';
 import { Dialog } from '@/ui/dialog';
 
-/** The article as text and structure. The public site adds its own look. */
 export function PageArticle({
   data,
   initialLocale = 'vi',

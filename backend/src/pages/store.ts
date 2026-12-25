@@ -11,7 +11,6 @@ import { parse } from '../lib/input';
 import { getPage, getRevision } from './queries';
 
 const MAX_REVISIONS = 50;
-/** Saves that follow each other closely share one revision, so autosave cannot flush the history. */
 const REVISION_INTERVAL = 5 * 60 * 1000;
 
 type Changes = Parameters<ReturnType<Db['update']>['set']>[0];
@@ -26,7 +25,6 @@ async function getLivePage(db: Db, id: string, version?: number): Promise<PageRe
   return getPage(db, id);
 }
 
-/** The version check is part of the UPDATE, so two writers can never both succeed. */
 const updateStatement = (db: Db, id: string, version: number, changes: Changes, guard?: SQL) =>
   db
     .update(pages)
@@ -61,7 +59,6 @@ async function assertLiveParent(db: Db, parentId: string | null): Promise<void> 
   if (!parent) throw missingParent();
 }
 
-/** Repeats the check inside a write, because the parent can go to the trash just before it. */
 const parentIsLive = (parentId: string | null) => sql`(${parentId} is null or exists (
   select 1 from pages parent where parent.id = ${parentId} and parent.trashed_at is null))`;
 
@@ -89,7 +86,6 @@ export async function createPage(
   return getPage(db, id);
 }
 
-/** Replaces the working copy and keeps the previous one as a revision, all in one transaction. */
 async function replaceData(
   db: Db,
   id: string,
@@ -99,7 +95,6 @@ async function replaceData(
 ): Promise<PageRecord> {
   const now = Date.now();
   const [, updated] = await db.batch([
-    // The columns are in the order of the table definition.
     db.insert(pageRevisions).select(sql`
       select ${crypto.randomUUID()}, id, data, stale_locale, ${now} from pages
       where id = ${id} and version = ${version} and trashed_at is null
@@ -148,7 +143,6 @@ export async function restoreRevision(
 ): Promise<PageRecord> {
   await getLivePage(db, id, version);
   const { data, staleLocale } = await getRevision(db, id, revisionId);
-  // Always keeps the replaced copy, so restoring can be undone.
   return replaceData(db, id, version, { data: JSON.stringify(data), staleLocale }, 0);
 }
 
@@ -180,7 +174,6 @@ const UNPUBLISHED = {
 export const unpublishPage = (db: Db, id: string, version: number) =>
   updatePage(db, id, version, UNPUBLISHED);
 
-/** Returns the page as it was before the move. */
 export async function movePage(
   db: Db,
   id: string,
@@ -194,7 +187,6 @@ export async function movePage(
     .where(and(sql`parent_id is ${parentId}`, isNull(pages.trashedAt), sql`id <> ${id}`))
     .orderBy(pages.position, pages.createdAt);
   const order = siblings.map((row) => row.id).toSpliced(index, 0, id);
-  // The check runs inside the UPDATE, so simultaneous changes cannot build a cycle.
   const guard = sql`${parentIsLive(parentId)} and not exists (
     with recursive above(id) as (
       select ${parentId}
@@ -217,7 +209,6 @@ export async function movePage(
         ),
     ]);
     if (moved.length === 0) {
-      // Tells a change by someone else apart from a place that is not allowed.
       await getLivePage(db, id, version);
       throw invalidInput('A page cannot be moved there');
     }
@@ -227,14 +218,12 @@ export async function movePage(
   return before;
 }
 
-/** The page and everything below it that is in the same state: live, or trashed together. */
 const subtree = (id: string, state: SQL) => sql`id in (
   with recursive below(id) as (
     select ${id}
     union select p.id from pages p join below on p.parent_id = below.id where p.trashed_at ${state}
   ) select id from below)`;
 
-/** Returns the page as it was before. */
 export async function trashPage(db: Db, id: string): Promise<PageRecord> {
   const before = await getLivePage(db, id);
   await db
@@ -256,10 +245,6 @@ async function freeSlug(db: Db, parentId: string | null, slug: string): Promise<
   return candidate;
 }
 
-/**
- * Restores the page with the descendants that were trashed together with it.
- * Everything comes back as a private draft, so nothing returns to the public site by surprise.
- */
 export async function restorePage(db: Db, id: string): Promise<PageRecord> {
   const [row] = await db
     .select({ parentId: pages.parentId, slug: pages.slug, trashedAt: pages.trashedAt })
@@ -295,7 +280,6 @@ export async function restorePage(db: Db, id: string): Promise<PageRecord> {
   return getPage(db, id);
 }
 
-/** Children that are still in the trash stay there and lose their parent. */
 export async function deletePage(db: Db, id: string): Promise<void> {
   const removed = await db
     .delete(pages)

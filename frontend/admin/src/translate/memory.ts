@@ -1,13 +1,8 @@
 import type { Locale } from '@portfolio/contract';
 
-/**
- * Remembers which text this browser got from a translation, to tell it from text that the
- * author wrote or corrected by hand. Only hashes are stored, never the text.
- */
 const KEY = 'translated';
 const LIMIT = 2000;
 
-/** The same for equal values, whatever the order of their properties. */
 function canonical(value: unknown): string {
   if (typeof value !== 'object' || value === null) return JSON.stringify(value);
   if (Array.isArray(value)) return `[${value.map(canonical).join()}]`;
@@ -15,7 +10,6 @@ function canonical(value: unknown): string {
   return `{${entries.map(([key, item]) => `${key}:${canonical(item)}`).join()}}`;
 }
 
-/** FNV-1a, twice with different starts. Enough to recognise a text, and not a secret. */
 function hash(value: unknown): string {
   const text = canonical(value);
   let a = 0x811c9dc5;
@@ -29,7 +23,6 @@ function hash(value: unknown): string {
 
 type Note = { translation: string; source: string };
 
-/** Notes by place, oldest first. A place is one language of one field of one record. */
 function read(): Map<string, Note> {
   try {
     return new Map(JSON.parse(localStorage.getItem(KEY) ?? '[]') as [string, Note][]);
@@ -41,12 +34,9 @@ function read(): Map<string, Note> {
 function write(notes: Map<string, Note>) {
   try {
     localStorage.setItem(KEY, JSON.stringify([...notes].slice(-LIMIT)));
-  } catch {
-    // Without the note the author is asked before the text is replaced, which is safe.
-  }
+  } catch {}
 }
 
-/** `scope` names the record. */
 export const placeOf = (scope: string, field: string, to: Locale) => `${scope}#${field}.${to}`;
 
 export function remember(place: string, source: unknown, translation: unknown) {
@@ -55,7 +45,6 @@ export function remember(place: string, source: unknown, translation: unknown) {
   write(notes.set(place, { translation: hash(translation), source: hash(source) }));
 }
 
-/** A new record gets its id, and with it another scope, when it is saved for the first time. */
 export function moveNotes(from: string, to: string) {
   const moved = [...read()].map(([place, note]): [string, Note] => [
     place.startsWith(`${from}#`) ? to + place.slice(from.length) : place,
@@ -64,7 +53,6 @@ export function moveNotes(from: string, to: string) {
   write(new Map(moved));
 }
 
-/** `null` when the text in this place is not a translation, or was changed after it. */
 export function translationState(
   place: string,
   source: unknown,

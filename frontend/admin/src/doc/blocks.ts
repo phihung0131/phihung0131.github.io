@@ -19,7 +19,6 @@ import { t } from '@/strings';
 
 export type BlockCommand = {
   name: string;
-  /** Extra words the slash menu finds the block by, without diacritics. */
   search: string;
   icon: LucideIcon;
   isActive?: (editor: Editor) => boolean;
@@ -71,7 +70,6 @@ export const LISTS: BlockCommand[] = [
   },
 ];
 
-/** `openImages` shows the media library, which lives outside the editor. */
 export const insertBlocks = (openImages: () => void): BlockCommand[] => [
   { name: t.doc.image, search: 'image photo hinh anh', icon: Image, run: openImages },
   {

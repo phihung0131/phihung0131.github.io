@@ -11,12 +11,6 @@ const { locale, current } = Astro.props;
 const s = useStrings(locale);
 ---
 
-{
-  /*
-   * On wide screens the page tree is a column. On narrow screens the same element moves
-   * into the dialog when it opens. Without JavaScript it stays below the article.
-   */
-}
 <div class="wrap blog-shell">
   <button type="button" class="tree-open js-only" data-open-tree aria-haspopup="dialog">
     <Icon name="tree" />{s.blog.openTree}
@@ -64,7 +58,7 @@ const s = useStrings(locale);
   }
   @media (min-width: 64rem) {
     .blog-shell {
-      grid-template-columns: var(--heading-column) minmax(0, 46rem);
+      grid-template-columns: var(--heading-column) var(--content-column);
       padding-top: var(--section);
     }
     .blog-shell > .tree-open {
@@ -83,14 +77,21 @@ const s = useStrings(locale);
       top: calc(var(--header) + 1rem);
       max-height: calc(100vh - var(--header) - 2rem);
       overflow-y: auto;
+      max-width: 18rem;
       margin-left: -0.75rem;
       padding: 3px;
     }
   }
 
-  @media (min-width: 80rem) {
-    .blog-shell:has(> .toc) {
-      grid-template-columns: var(--heading-column) minmax(0, 1fr) 13rem;
+  @media (min-width: 90rem) {
+    .blog-shell:has(> .toc) .blog-main {
+      margin-right: 16rem;
+    }
+    .blog-shell > .toc {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: end;
+      width: 13rem;
     }
   }
 

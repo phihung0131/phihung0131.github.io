@@ -45,9 +45,11 @@ const story = (['problem', 'role', 'result'] as const).filter((key) => project[k
         </a>
       </p>
       <div>
-        <h1 class="page-title">{project.name[locale]}</h1>
-        <p class="title measure mt-4 font-normal">{project.summary[locale]}</p>
-        <dl class="mt-8 grid gap-3">
+        <h1 class="heading">
+          <span class="title-line" data-transition={`project-${project.slug}`}>{project.name[locale]}</span>
+        </h1>
+        <p class="statement enter mt-5">{project.summary[locale]}</p>
+        <dl class="enter mt-8 grid gap-3">
           {period && <div class="row"><dt class="small text-muted">{s.period}</dt><dd>{period}</dd></div>}
           {
             project.tags.length > 0 && (
@@ -82,14 +84,16 @@ const story = (['problem', 'role', 'result'] as const).filter((key) => project[k
     {
       findImage(project.coverId) && (
         <div class="wrap pb-[var(--section)]">
-          <Picture id={project.coverId} locale={locale} sizes="(min-width: 88rem) 81rem, 100vw" eager class="aspect-[16/8]" />
+          <Picture id={project.coverId} locale={locale} sizes="100vw" eager class="enter aspect-[16/8]" />
         </div>
       )
     }
     {
       story.map((key) => (
         <Section id={key} title={s[key]}>
-          <PlainText text={project[key][locale]} class="measure" />
+          <div class="measure" data-reveal="rise">
+            <PlainText text={project[key][locale]} />
+          </div>
         </Section>
       ))
     }
@@ -125,7 +129,6 @@ const story = (['problem', 'role', 'result'] as const).filter((key) => project[k
     .gallery {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    /* An odd number starts with one wide picture, so no gap remains. */
     .gallery > :global(:first-child:nth-last-child(odd)) {
       grid-column: 1 / -1;
     }
@@ -133,8 +136,10 @@ const story = (['problem', 'role', 'result'] as const).filter((key) => project[k
   .page-head {
     padding-block: 1.5rem var(--section);
   }
+  .title-line {
+    display: inline-block;
+  }
   .page-head > :first-child {
-    /* Centres the small link on the first line of the page title. */
     padding-top: 0.6rem;
   }
 </style>

@@ -53,7 +53,6 @@ describe('tree', () => {
 
   it('puts no page below a parent that is trashed at the same moment', async () => {
     const admin = await Admin.signIn();
-    /** The parent goes to the trash after every check, just before the write itself. */
     const racing = (parentId: string) => {
       const trash = () => admin.ok('DELETE', `/pages/${parentId}`);
       return new Proxy(env.DB, {
@@ -225,7 +224,6 @@ describe('revisions', () => {
     const save = (version: number) =>
       admin.ok('PUT', path, { version, data: pageData(`v${version + 1}`) });
     await save(1);
-    // Close to the previous save, so it adds no revision.
     await save(2);
     let revisions = await admin.ok<PageRevision[]>('GET', `${path}/revisions`);
     expect(revisions.map((revision) => revision.title.en)).toEqual(['v1']);

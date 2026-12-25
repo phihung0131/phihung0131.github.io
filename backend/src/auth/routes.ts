@@ -1,7 +1,7 @@
 import { type Context, Hono } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { recordAudit, recordDeniedSignIn } from '../audit';
-import { connect } from '../db/client';
+import { connect, isoTime } from '../db/client';
 import { type AppEnv, isLocalRequest } from '../env';
 import { secretsMatch } from '../lib/crypto';
 import { notFound, unauthorized } from '../lib/errors';
@@ -13,7 +13,6 @@ import { clearSessionCookie, findSession, revokeSession, startSession } from './
 
 const FLOW_SECONDS = 600;
 
-/** Lax, because the browser must send it when Google redirects back. */
 function flowCookie(c: Context<AppEnv>) {
   const secure = !isLocalRequest(c.env, c.req.url);
   return {
@@ -22,7 +21,6 @@ function flowCookie(c: Context<AppEnv>) {
   };
 }
 
-/** Each flow works once, whatever its result. */
 function takeFlow(c: Context<AppEnv>): SignInFlow | null {
   const { name, options } = flowCookie(c);
   const [state, nonce, verifier] = getCookie(c, name)?.split('.') ?? [];
@@ -54,7 +52,6 @@ export const authRoutes = new Hono<AppEnv>()
       return c.redirect(denied);
     const email = await exchangeCode(config, code, flow);
     if (!email) return c.redirect(denied);
-    // Only addresses that Google verified are recorded, so junk requests write nothing.
     const db = connect(c.env.DB);
     if (!isAllowedEmail(c.env, email)) {
       await recordDeniedSignIn(db, email);
@@ -74,7 +71,12 @@ export const authRoutes = new Hono<AppEnv>()
   .get('/me', async (c) => {
     const session = await findSession(c);
     if (!session) throw unauthorized();
-    return c.json({ email: session.email, csrfToken: session.csrfToken });
+    return c.json({
+      email: session.email,
+      csrfToken: session.csrfToken,
+      siteUrl: `${c.env.SITE_ORIGIN}/`,
+      expiresAt: isoTime(session.expiresAt),
+    });
   })
   .post('/logout', requireAdmin, async (c) => {
     const { id, email } = c.var.session;

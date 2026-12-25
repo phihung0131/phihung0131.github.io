@@ -46,7 +46,6 @@ describe('publishing rules', () => {
       422,
       'translation_stale',
     );
-    // Editing the same language again changes nothing.
     expect((await save(2, 'Mạng LAN', 'Networks')).staleLocale).toBe('en');
     expect((await save(3, 'Mạng LAN', 'LAN')).staleLocale).toBeNull();
     expect((await save(4, 'Mạng LAN', 'Local networks')).staleLocale).toBe('vi');
@@ -139,7 +138,6 @@ describe('writes', () => {
     const first = await (await add('one')).json<EntryRecord>();
     await expectError(await add('one'), 409, 'slug_taken');
 
-    // The draft gives up its slug, but the published copy still uses it.
     await admin.publish(`/entries/project/${first.id}`, 1);
     await admin.ok('PUT', `/entries/project/${first.id}`, { version: 2, data: projectData('two') });
     const second = await (await add('one')).json<EntryRecord>();

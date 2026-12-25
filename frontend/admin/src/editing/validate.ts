@@ -1,7 +1,6 @@
 import type { z } from 'zod';
 import { t } from '@/strings';
 
-/** Error text by field path, for example `headline.vi`. */
 export type FieldErrors = Record<string, string>;
 
 const MONTH_FIELDS = ['start', 'end', 'issued', 'expires', 'date'];

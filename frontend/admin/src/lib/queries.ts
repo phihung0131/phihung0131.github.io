@@ -24,6 +24,7 @@ export const keys = {
   messages: ['messages'],
   sessions: ['sessions'],
   audit: ['audit'],
+  visits: ['visits'],
 } as const;
 
 export const useMe = () => useQuery({ queryKey: keys.me, queryFn: api.me, staleTime: Infinity });
@@ -43,10 +44,8 @@ export const useMedia = () =>
 export const useMessages = () =>
   useQuery({ queryKey: keys.messages, queryFn: api.messages.list, staleTime: 30_000 });
 
-/** Always fetched again: a background deploy can fail without any other sign. */
 export const useAudit = () => useQuery({ queryKey: keys.audit, queryFn: api.audit });
 
-/** Puts a changed record into the cached list, so every screen shows it without a refetch. */
 export function useStoreEntry<K extends EntryKind>(kind: K) {
   const client = useQueryClient();
   return (record: EntryRecord<K>) =>
@@ -61,14 +60,12 @@ export function useStorePage() {
   const client = useQueryClient();
   return (page: PageSummary) => {
     client.setQueryData(keys.page(page.id), page);
-    // Descendants may become reachable or unreachable, so the list is fetched again.
     void client.invalidateQueries({ queryKey: keys.pages });
   };
 }
 
 export type SectionKey = (typeof SECTION_KEYS)[number];
 
-/** Collections in the order in which the public page shows them. */
 export function useSiteOrder(): { key: SectionKey; visible: boolean }[] {
   const { data } = useEntries('settings');
   const all = SECTION_KEYS.map((key) => ({ key, visible: true }));

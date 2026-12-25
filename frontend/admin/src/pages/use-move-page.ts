@@ -14,7 +14,6 @@ export function useMovePage() {
       api.pages.move(page.id, { ...target, version: page.version }),
     onSuccess: (pages, { page }) => {
       client.setQueryData(keys.pages, pages);
-      // An open editor needs the new version number, or its next save would be refused.
       const moved = pages.find((item) => item.id === page.id);
       client.setQueryData<PageRecord>(
         keys.page(page.id),

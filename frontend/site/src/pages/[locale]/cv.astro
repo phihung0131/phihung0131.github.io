@@ -206,17 +206,16 @@ const month = (value: string | null) => (value ? formatYearMonth(value, locale) 
       top: calc(var(--header) + 1.5rem);
     }
   }
-  /* Black on white in both themes, because this page is a sheet of paper. */
   .cv {
-    --paper: #fff;
-    --ink: #101415;
-    --muted: #4a5351;
-    --line: #bfc6c3;
-    --accent: #101415;
+    --paper: var(--sheet);
+    --ink: var(--sheet-ink);
+    --muted: var(--sheet-muted);
+    --line: var(--sheet-line);
+    --accent: var(--sheet-ink);
     max-width: 56rem;
     padding: clamp(1.5rem, 6vw, 4rem);
     border: 1px solid var(--line);
-    background: #fff;
+    background: var(--sheet);
     color: var(--ink);
     font-size: 0.9375rem;
     line-height: 1.55;
@@ -294,7 +293,7 @@ const month = (value: string | null) => (value ? formatYearMonth(value, locale) 
   @media print {
     html,
     body {
-      background: #fff;
+      background: var(--sheet);
     }
     .header,
     #footer,

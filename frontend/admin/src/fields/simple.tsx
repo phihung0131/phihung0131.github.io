@@ -19,7 +19,6 @@ export const TextField = ({
   </Field>
 );
 
-/** An empty address is stored as null. */
 export const UrlField = ({ name, value, onChange }: FieldProps<string | null>) => (
   <TextField
     name={name}
@@ -60,10 +59,6 @@ export const ToggleField = ({ name, value, onChange }: FieldProps<boolean>) => (
 
 const MONTHS = Array.from({ length: 12 }, (_, index) => String(index + 1).padStart(2, '0'));
 
-/**
- * Month and year. A half-filled value such as `2024-` is kept as typed, and fails validation
- * on save, so it is never dropped silently.
- */
 export function MonthField({ name, value, onChange }: FieldProps<string | null>) {
   const [year = '', month = ''] = (value ?? '').split('-');
   const invalid = useFieldError(name) !== undefined;

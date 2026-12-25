@@ -11,9 +11,12 @@
     "build": "pnpm -r build",
     "test": "pnpm -r --parallel test",
     "typecheck": "pnpm -r --parallel typecheck",
-    "lint": "biome check .",
+    "lint": "biome check . && pnpm rules",
+    "rules": "node tools/rules/check.mjs",
+    "rules:test": "node --test tools/rules/check.test.mjs",
     "deploy:worker": "pnpm --filter @portfolio/admin build && pnpm --filter @portfolio/backend db:migrate:remote && pnpm --filter @portfolio/backend exec wrangler deploy",
-    "format": "biome check --write ."
+    "format": "biome check --write .",
+    "prepare": "node tools/rules/install.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",

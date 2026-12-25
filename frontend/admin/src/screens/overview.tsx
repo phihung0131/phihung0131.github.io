@@ -18,6 +18,7 @@ import { Button } from '@/ui/button';
 import { Screen, Section } from '@/ui/layout';
 import { Loaded } from '@/ui/state';
 import { Status, WarnTag } from '@/ui/status';
+import { VisitsSection } from '@/visits/section';
 
 type Work = {
   id: string;
@@ -72,6 +73,9 @@ export function OverviewScreen() {
   return (
     <Screen title={t.overview.title}>
       <DeployWarning />
+      <div className="mb-10">
+        <VisitsSection />
+      </div>
       <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_17rem]">
         <Loaded query={query}>
           {(items) => (
@@ -185,7 +189,6 @@ function useRebuild() {
   });
 }
 
-/** Content that was taken down may still be public, so this comes before everything else. */
 function DeployWarning() {
   const rebuild = useRebuild();
   const last = lastDeploy(useAudit().data ?? []);

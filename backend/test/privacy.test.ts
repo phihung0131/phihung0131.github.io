@@ -33,7 +33,6 @@ it('puts only public, published content and its media in the snapshot', async ()
   });
   const trashed = await admin.publicPage('trashed', space.id, withImage(inTrash));
   await admin.ok('DELETE', `/pages/${trashed.id}`);
-  // The page mentions a private file as plain text, which must not make the file public.
   const mention: DocNode = {
     type: 'doc',
     content: [{ type: 'paragraph', content: [{ type: 'text', text: inPrivate }] }],
@@ -88,6 +87,6 @@ it('leaves sessions, messages and secrets out of the backup', async () => {
   const admin = await Admin.signIn();
   await admin.publicPage('space');
   const backup = await admin.ok<Record<string, unknown[]>>('GET', '/backup');
-  expect(Object.keys(backup)).toEqual(['createdAt', 'entries', 'pages', 'media']);
+  expect(Object.keys(backup)).toEqual(['createdAt', 'entries', 'pages', 'media', 'visits']);
   expect(backup.pages?.[0]).toMatchObject({ slug: 'space', data: { title: { en: 'space' } } });
 });

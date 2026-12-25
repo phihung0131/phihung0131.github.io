@@ -8,7 +8,6 @@ import { invalidInput } from '../lib/errors';
 import { limitBody, parse, readId, readJson } from '../lib/input';
 import { changeAlt, deleteMedia, listMedia, serveMedia, storeMedia } from './store';
 
-/** Room for the multipart boundaries and the size fields. */
 const FORM_OVERHEAD = 16 * 1024;
 
 const pixels = z.coerce.number().int().min(1).max(50_000).nullable().default(null);

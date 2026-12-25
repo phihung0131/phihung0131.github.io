@@ -5,7 +5,6 @@ import type { Translate } from './translator';
 const TAG = /<\/?\d+>/;
 const ALT_LENGTH = 300;
 
-/** A piece of a text block: words to translate, or something that must come back unchanged. */
 type Run = { node: DocNode; text: string; fixed: boolean };
 
 const isInline = (node: DocNode) => node.type === 'text' || node.type === 'hardBreak';
@@ -15,7 +14,6 @@ function toRuns(nodes: DocNode[]): Run[] {
     if (node.type !== 'text') return [{ node, text: '', fixed: true }];
     const text = node.text ?? '';
     if (node.marks?.some((mark) => mark.type === 'code')) return [{ node, text, fixed: true }];
-    // Text that looks like one of our tags is kept as it is, so it cannot be taken for one.
     return text
       .split(/(<\/?\d+>)/)
       .filter(Boolean)
@@ -25,7 +23,6 @@ function toRuns(nodes: DocNode[]): Run[] {
 
 const isPlain = (run: Run) => !run.fixed && !run.node.marks?.length;
 
-/** Runs with marks and fixed runs become numbered tags. The number is the place in the list. */
 const toSegment = (runs: Run[]) =>
   runs
     .map((run, index) => {
@@ -36,7 +33,6 @@ const toSegment = (runs: Run[]) =>
 
 const withText = (node: DocNode, text: string): DocNode[] => (text ? [{ ...node, text }] : []);
 
-/** Returns null unless every tag came back exactly once and in one piece. */
 function fromSegment(segment: string, runs: Run[]): DocNode[] | null {
   const open = new Set(runs.flatMap((run, index) => (isPlain(run) ? [] : [index])));
   const nodes: DocNode[] = [];
@@ -67,8 +63,6 @@ async function translateInline(nodes: DocNode[], translate: Translate): Promise<
     const translated = fromSegment((await translate(segment)).trim(), runs);
     if (translated) return translated;
   }
-  // A lost tag would lose a link or some code. Piece by piece the marks are safe, although the
-  // translation has less context.
   const pieces = runs.map(async ({ node, text, fixed }) => {
     if (node.type !== 'text') return [node];
     return withText(node, fixed ? text : await translateLine(text, translate));
@@ -76,7 +70,6 @@ async function translateInline(nodes: DocNode[], translate: Translate): Promise<
   return (await Promise.all(pieces)).flat();
 }
 
-/** The same document in the other language: only words change, never structure or code. */
 export async function translateDoc(node: DocNode, translate: Translate): Promise<DocNode> {
   if (node.type === 'codeBlock') return node;
   if (node.type === 'image') {

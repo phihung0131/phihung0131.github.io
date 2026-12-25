@@ -29,17 +29,13 @@ export type EditableRecord<D> = {
   data: D;
 };
 
-/** Slow work, such as a translation, that ends in a change of the data. */
 type Prepare<D> = () => Promise<(now: D) => D>;
 
 type Source<D extends object, R extends EditableRecord<D>> = {
-  /** Kind of record as used by the publishing rules in the contract. */
   kind: string;
-  /** Names the local recovery copy. */
   recoveryKey: string;
   schema: z.ZodType;
   empty: D;
-  /** Null for a record that has not been created yet. */
   record: R | null;
   create?: (data: D) => Promise<R>;
   save: (
@@ -49,17 +45,11 @@ type Source<D extends object, R extends EditableRecord<D>> = {
   publish: (id: string, version: number) => Promise<Published<R>>;
   unpublish: (id: string, version: number) => Promise<Published<R>>;
   reload: () => Promise<R | null>;
-  /** Called with every new state of the record that the server returns. */
   onRecord: (record: R) => void;
   onCreated?: (record: R) => void;
-  /** Lets a screen with tabs open the right one before the field gets focus. */
   onFocusField?: (field: string) => void;
 };
 
-/**
- * State of one record while it is edited: working text, saving, publishing, and the cases
- * in which the server refuses. Nothing typed here is dropped without the author's decision.
- */
 export function useRecordEditor<D extends object, R extends EditableRecord<D>>(
   source: Source<D, R>,
 ) {
@@ -69,8 +59,6 @@ export function useRecordEditor<D extends object, R extends EditableRecord<D>>(
     return copy && !isEqual(copy.data, source.record?.data ?? empty) ? copy : null;
   });
   const [record, setRecord] = useState(source.record);
-  // A recovered copy keeps the version it was based on, so an outdated copy causes a conflict
-  // on save instead of overwriting newer content.
   const [version, setVersion] = useState(recovered?.version ?? source.record?.version ?? 0);
   const [data, setData] = useState<D>(recovered?.data ?? source.record?.data ?? empty);
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -84,13 +72,10 @@ export function useRecordEditor<D extends object, R extends EditableRecord<D>>(
   const dirty = useMemo(() => !isEqual(data, record?.data ?? empty), [data, record, empty]);
   const missing = useMemo(() => findMissingTranslations(kind, data), [kind, data]);
 
-  // Read by event handlers that run before the next render, such as leaving right after a save.
   const latest = useRef({ data, version, dirty, busy });
   useLayoutEffect(() => {
     latest.current = { data, version, dirty, busy: latest.current.busy };
   }, [data, version, dirty]);
-
-  /* ---------- Recovery copy ---------- */
 
   const writeCopy = useCallback(() => {
     const now = latest.current;
@@ -116,11 +101,8 @@ export function useRecordEditor<D extends object, R extends EditableRecord<D>>(
     };
   }, [writeCopy]);
 
-  /* ---------- Applying server state ---------- */
-
   const accept = (next: R, options: { submitted?: D; reset?: boolean } = {}) => {
     const now = latest.current;
-    // Text typed while the request was running stays and remains unsaved.
     const keepLocal =
       !options.reset && (options.submitted ? now.data !== options.submitted : now.dirty);
     const nextData = keepLocal ? now.data : next.data;
@@ -136,15 +118,12 @@ export function useRecordEditor<D extends object, R extends EditableRecord<D>>(
     source.onRecord(next);
   };
 
-  // A newer record arrived, from a refetch or because the page was moved in the tree.
   const incoming = source.record;
   const known = record;
   useEffect(() => {
     const now = latest.current;
     if (!incoming || !known || now.busy || incoming.version <= known.version) return;
     const sameContent = isEqual(incoming.data, known.data);
-    // Unsaved text stays. It may only follow to the new version if nobody changed the content,
-    // and if it is not itself an older recovered copy.
     if (now.dirty && !(sameContent && now.version === known.version)) return;
     const nextData = now.dirty ? now.data : incoming.data;
     latest.current = { ...now, data: nextData, version: incoming.version };
@@ -152,8 +131,6 @@ export function useRecordEditor<D extends object, R extends EditableRecord<D>>(
     setVersion(incoming.version);
     setData(nextData);
   }, [incoming, known]);
-
-  /* ---------- Actions ---------- */
 
   const focus = (name: string, fieldLocale?: Locale) => {
     source.onFocusField?.(name);
@@ -182,7 +159,6 @@ export function useRecordEditor<D extends object, R extends EditableRecord<D>>(
     toastError(error);
   };
 
-  /** Runs one server action at a time and turns refusals into something the author can act on. */
   async function run(action: () => Promise<void>) {
     if (latest.current.busy) return;
     latest.current.busy = true;
@@ -203,7 +179,6 @@ export function useRecordEditor<D extends object, R extends EditableRecord<D>>(
     setLocale(next);
   };
 
-  /** Returns null when the input is not valid. */
   async function persist(translationConfirmed = false): Promise<R | null> {
     const submitted = latest.current.data;
     const found = validate(schema, submitted);
@@ -226,7 +201,6 @@ export function useRecordEditor<D extends object, R extends EditableRecord<D>>(
     return next;
   }
 
-  /** The new record gets its own address once the whole action has finished. */
   const finishCreate = (next: R) => {
     if (!record) source.onCreated?.(next);
   };
@@ -250,7 +224,6 @@ export function useRecordEditor<D extends object, R extends EditableRecord<D>>(
     reportDeploy(t.editing.published, deploy);
   };
 
-  /** Resolves to false when the author changed something while `prepare` was running. */
   const fillWith = async (prepare: Prepare<D>) => {
     const before = latest.current.data;
     const change = await prepare();
@@ -260,13 +233,11 @@ export function useRecordEditor<D extends object, R extends EditableRecord<D>>(
     setData(next);
     return now === before;
   };
-  /** Changes several fields at once, as soon as `prepare` has all of them. */
   const fill = (prepare: Prepare<D>) =>
     run(async () => {
       await fillWith(prepare);
     });
 
-  /** `confirmed` says that both languages match. `prepare` may first fill in fields. */
   const publish = (options: { confirmed?: boolean; prepare?: Prepare<D> } = {}) => {
     setAskStale(false);
     return run(async () => {
@@ -283,7 +254,6 @@ export function useRecordEditor<D extends object, R extends EditableRecord<D>>(
         if (saved.staleLocale) setAskStale(true);
         else await publishSaved(saved);
       } finally {
-        // The record exists now, even if publishing was refused.
         finishCreate(saved);
       }
     });
@@ -304,7 +274,6 @@ export function useRecordEditor<D extends object, R extends EditableRecord<D>>(
       setConflict(false);
     });
 
-  /** Goes back to the saved text. */
   const discard = () => {
     const saved = record?.data ?? empty;
     latest.current = { ...latest.current, data: saved, dirty: false };
@@ -318,7 +287,6 @@ export function useRecordEditor<D extends object, R extends EditableRecord<D>>(
   const update = useCallback(<N extends keyof D>(name: N, change: (value: D[N]) => D[N]) => {
     const { data: current } = latest.current;
     const next = { ...current, [name]: change(current[name]) };
-    // Written before the next render, so an answer that arrives now cannot replace this change.
     latest.current = { ...latest.current, data: next, dirty: true };
     setData(next);
   }, []);
@@ -369,5 +337,4 @@ export function useRecordEditor<D extends object, R extends EditableRecord<D>>(
 export type RecordEditorOf<D extends object, R extends EditableRecord<D>> = ReturnType<
   typeof useRecordEditor<D, R>
 >;
-/** What forms and the frame around them need, whatever else the record holds. */
 export type RecordEditor<D extends object> = Omit<RecordEditorOf<D, EditableRecord<D>>, 'accept'>;

@@ -1,10 +1,3 @@
-/**
- * Publishes the content of a folder: `content.mjs`, `pages.mjs` and the files in `media/`.
- *
- * Local: replaces everything in the local database.
- * --remote: fills a new site. Refuses when it has any content, and never deletes. Wrangler needs
- * the workers.dev subdomain for the connection, so deploy the Worker first.
- */
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -17,7 +10,6 @@ import { fillEmptySite, replaceContent } from './write';
 import '../ensure-assets.mjs';
 
 const { values, positionals } = parseArgs({
-  // pnpm passes on the `--` that separates its own options.
   args: process.argv.slice(2).filter((arg) => arg !== '--'),
   options: { remote: { type: 'boolean', default: false } },
   allowPositionals: true,

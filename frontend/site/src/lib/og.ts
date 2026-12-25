@@ -20,7 +20,6 @@ function mediaFile(id: string | null): string | null {
 const cropped = (file: string, width: number, position: string) =>
   sharp(file).resize(width, HEIGHT, { fit: 'cover', position }).toBuffer();
 
-/** Social picture chosen by the owner, if any. */
 export async function chosenSocialImage(): Promise<Buffer | null> {
   const file = mediaFile(snapshot.settings?.socialImageId ?? null);
   return file
@@ -30,7 +29,6 @@ export async function chosenSocialImage(): Promise<Buffer | null> {
     : null;
 }
 
-/** Uses the largest size at which the text fits, and cuts it at the last line otherwise. */
 function fitText(
   text: string,
   style: LetterStyle,
@@ -49,7 +47,6 @@ function fitText(
   return best;
 }
 
-/** Title on near-black, with the portrait along the right edge. */
 export async function drawSocialImage(title: string, subtitle: string): Promise<Buffer> {
   const portrait = mediaFile(snapshot.profile?.portraitId ?? null);
   const width = WIDTH - (portrait ? PHOTO_WIDTH : 0) - 2 * PADDING;

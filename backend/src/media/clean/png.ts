@@ -1,7 +1,6 @@
 import { ascii, type CleanFile, concat, UncleanFile, viewOf } from './bytes';
 
 const SIGNATURE_LENGTH = 8;
-/** What a decoder needs. Text, time, EXIF and unknown chunks are dropped. */
 const KEPT = new Set([
   ...['IHDR', 'PLTE', 'IDAT', 'IEND', 'tRNS', 'acTL', 'fcTL', 'fdAT'],
   ...['cHRM', 'gAMA', 'iCCP', 'sBIT', 'sRGB', 'cICP', 'mDCV', 'cLLI', 'bKGD', 'pHYs'],

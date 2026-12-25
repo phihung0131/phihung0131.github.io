@@ -10,7 +10,6 @@ type ControlProps = {
   'aria-describedby': string | undefined;
 };
 
-/** Label, hint and error around one control. The control receives the ids that tie them together. */
 export function Field({
   name,
   hint,
@@ -72,7 +71,6 @@ export function FieldNote({ id, error, hint }: { id: string; error?: string; hin
   );
 }
 
-/** A titled part of a form. The title sits beside the fields when there is room. */
 export function FieldGroup({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="border-t py-6 first:border-t-0 first:pt-0">

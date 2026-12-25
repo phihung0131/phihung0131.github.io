@@ -3,40 +3,56 @@ import type { HTMLAttributes } from 'astro/types';
 import Icon from './Icon.astro';
 import Tags from './Tags.astro';
 
-/** One project, article or topic. The whole row is clickable. */
 type Props = HTMLAttributes<'li'> & {
   href: string;
   title: string;
   text: string;
-  /** Date or count for the first column. It stays empty when there is none. */
   meta: string;
   tags?: string[];
   tagsLabel?: string;
+  large?: boolean;
+  transition?: string;
 };
-const { href, title, text, meta, tags = [], tagsLabel, ...rest } = Astro.props;
+const {
+  href,
+  title,
+  text,
+  meta,
+  tags = [],
+  tagsLabel,
+  large = false,
+  transition,
+  ...rest
+} = Astro.props;
 ---
 
-<li class="row link-row" {...rest}>
-  <p class="small meta text-muted">{meta}</p>
-  <div class="flex items-start justify-between gap-6">
-    <div class="measure">
-      <h3 class="title"><a class="row-link" href={href}>{title}</a></h3>
-      {text && <p>{text}</p>}
-      <Tags tags={tags} label={tagsLabel} class="mt-2" />
+<li class="row link-row" data-reveal="row" {...rest}>
+  <span class="row-accent" aria-hidden="true"></span>
+  <p class:list={['small meta text-muted', large && 'meta-large']}>{meta}</p>
+  <div class="min-w-0">
+    <div class="flex items-start justify-between gap-6">
+      <div class="row-text measure">
+        <h3 class={large ? 'statement' : 'title'}>
+          <a class="row-link" href={href} data-transition={transition}>{title}</a>
+        </h3>
+        {text && <p class:list={[large && 'mt-2']}>{text}</p>}
+        <Tags tags={tags} label={tagsLabel} class="mt-2" />
+      </div>
+      <Icon name="arrow" size={large ? 30 : 22} class="row-arrow" />
     </div>
-    <Icon name="arrow" size={22} class="row-arrow" />
+    <slot />
   </div>
 </li>
 
 <style>
-  .link-row {
-    position: relative;
-  }
   .link-row[hidden] {
     display: none;
   }
   .meta {
     line-height: 1.75rem;
+  }
+  .meta-large {
+    padding-top: 0.4rem;
   }
   .meta:empty {
     display: none;
@@ -46,27 +62,51 @@ const { href, title, text, meta, tags = [], tagsLabel, ...rest } = Astro.props;
       display: block;
     }
   }
-  /* The link covers the row, while its text stays short for screen readers. */
   .row-link::after {
     content: "";
     position: absolute;
     inset: 0;
   }
-  .link-row:hover .row-link {
-    color: var(--accent);
+  .row-accent {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.6s var(--ease);
+  }
+  .rows > :first-child .row-accent {
+    top: -1rem;
+  }
+  .row-text,
+  .link-row :global(.row-arrow) {
+    transition: transform 0.45s var(--ease);
+  }
+  .row-link {
+    transition: color 0.2s;
   }
   .link-row :global(.row-arrow) {
     flex: none;
-    margin-top: 0.2rem;
+    margin-top: 0.25rem;
     color: var(--muted);
-    transition: transform 0.2s;
   }
-  .link-row:hover :global(.row-arrow) {
-    color: var(--accent);
-  }
-  @media (prefers-reduced-motion: no-preference) {
+  @media (hover: hover) {
+    .link-row:hover .row-link,
     .link-row:hover :global(.row-arrow) {
-      transform: translateX(0.25rem);
+      color: var(--accent);
+    }
+    .link-row:hover .row-accent {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .link-row:hover .row-text {
+      transform: translateX(0.75rem);
+    }
+    .link-row:hover :global(.row-arrow) {
+      transform: translateX(0.4rem);
     }
   }
 </style>

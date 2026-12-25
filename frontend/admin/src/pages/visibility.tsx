@@ -10,7 +10,6 @@ import { useConfirm } from '@/ui/confirm';
 import type { PageEditorState } from './page-editor';
 import { blockingAncestors, childrenOf } from './tree';
 
-/** Who can read the page now, and what stands in the way if the answer is nobody. */
 export function VisibilityPanel({
   editor,
   page,

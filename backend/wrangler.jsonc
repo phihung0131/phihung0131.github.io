@@ -2,20 +2,16 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "portfolio",
   "main": "src/index.ts",
-  // The newest date that both Wrangler and the test runtime support.
   "compatibility_date": "2026-08-15",
   "workers_dev": true,
   "preview_urls": false,
   "observability": { "enabled": true },
-  // Every response needs the Worker's security headers. That includes /assets/*, because a missing
-  // file there is answered with the admin page.
   "assets": {
     "directory": "../frontend/admin/dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     "run_worker_first": true
   },
-  // Ids are not secret. They come from `wrangler d1 create` and `wrangler kv namespace create`.
   "d1_databases": [
     {
       "binding": "DB",
@@ -25,7 +21,6 @@
     }
   ],
   "kv_namespaces": [{ "binding": "MEDIA", "id": "ca943979e6bb4a2eab79d0c1264d9d0b" }],
-  // Counted in memory at each Cloudflare location, so an attack writes nothing to D1.
   "ratelimits": [
     {
       "name": "AUTH_LIMITER",
@@ -41,12 +36,15 @@
       "name": "TRANSLATE_LIMITER",
       "namespace_id": "1003",
       "simple": { "limit": 20, "period": 60 }
+    },
+    {
+      "name": "VISIT_LIMITER",
+      "namespace_id": "1004",
+      "simple": { "limit": 60, "period": 60 }
     }
   ],
-  // Always runs on Cloudflare. `pnpm dev` leaves it out, so local work needs no account.
   "ai": { "binding": "AI" },
   "triggers": { "crons": ["17 3 * * *"] },
-  // Secrets are listed in .dev.vars.example.
   "vars": {
     "ADMIN_ORIGIN": "https://portfolio.phihung0131.workers.dev",
     "SITE_ORIGIN": "https://phihung0131.github.io",

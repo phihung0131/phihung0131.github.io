@@ -7,7 +7,6 @@ import { logError } from './log';
 
 type Details = Pick<ApiError['error'], 'issues' | 'missing'>;
 
-/** An error whose message is safe to show to the client. */
 export class ApiFailure extends Error {
   constructor(
     readonly status: ContentfulStatusCode,

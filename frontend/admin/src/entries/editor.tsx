@@ -20,7 +20,6 @@ import { entryForms, type FormProps } from './forms';
 import { emptyEntry, entryPath, summarize } from './kinds';
 import { useRemoveEntry } from './use-remove-entry';
 
-/** `id` is left out for profile and settings, of which there is only one. */
 export function EntryEditor<K extends EntryKind>({ kind, id }: { kind: K; id?: string }) {
   const query = useEntries(kind);
   const isNew = id === 'new';
@@ -81,7 +80,6 @@ function LoadedEditor<K extends EntryKind>({
   const { title } = summarize(kind, editor.data);
   const current = editor.record;
   const list = `/entries/${kind}`;
-  // The map ties each kind to its own form; TypeScript cannot follow that through a generic.
   const Form = entryForms[kind] as ComponentType<FormProps<K>>;
   const askRemove = async () => {
     if (current && (await remove(current.id, title, editor.discard))) navigate(list);

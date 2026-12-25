@@ -11,7 +11,9 @@ beforeEach(async () => {
   outbound.reset();
   const tables = ['entries', 'page_revisions', 'pages', 'media', 'messages', 'sessions'];
   await env.DB.batch(
-    [...tables, 'audit_log'].map((table) => env.DB.prepare(`delete from ${table}`)),
+    [...tables, 'audit_log', 'visit_days', 'visit_pages'].map((table) =>
+      env.DB.prepare(`delete from ${table}`),
+    ),
   );
 });
 

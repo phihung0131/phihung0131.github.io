@@ -1,6 +1,7 @@
 import type { PublicPage } from '@portfolio/contract';
 import { expect, test } from 'vitest';
 import { fixtureSource } from '../../fixtures/source';
+import { assignBands } from '../../src/lib/bands';
 import { contactHref } from '../../src/lib/contact';
 import { byPeriod, formatDate, formatDuration, formatPeriod, isExpired } from '../../src/lib/dates';
 import { readEnv } from '../../src/lib/env';
@@ -127,7 +128,18 @@ test('contact links', () => {
 test('long names are split evenly and set in narrower letters', () => {
   expect(splitName('Nguyễn Hoàng Phương Thảo')).toEqual(['Nguyễn Hoàng', 'Phương Thảo']);
   expect(splitName('Khôi')).toEqual(['Khôi']);
-  const short = fitLines(['Trần', 'Khôi']);
-  const long = fitLines(['Nguyễn Hoàng', 'Phương Thảo']);
+  const short = fitLines(['Trần Minh Khôi'], 8);
+  const long = fitLines(['Nguyễn Hoàng Phương Thảo'], 8);
   expect(short.stretch).toBeGreaterThan(long.stretch);
+});
+
+test('two coloured bands never meet, whatever order the owner chooses', () => {
+  expect(assignBands(['about', 'goals', 'project', 'skillGroup', 'award', 'contact'])).toEqual({
+    goals: 'slab',
+    skillGroup: 'tint',
+    contact: 'slab',
+  });
+  expect(assignBands(['goals', 'skillGroup', 'award'])).toEqual({ skillGroup: 'tint' });
+  expect(assignBands(['award', 'skillGroup', 'contact'])).toEqual({ contact: 'slab' });
+  expect(assignBands(['about', 'goals'])).toEqual({});
 });

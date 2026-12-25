@@ -12,7 +12,6 @@ import { descendantsOf } from './tree';
 export function useTrashPage(pages: PageSummary[]) {
   const client = useQueryClient();
   const confirm = useConfirm();
-  /** Resolves to the ids that moved to the trash. */
   return async (page: PageSummary): Promise<string[]> => {
     const below = descendantsOf(pages, page.id);
     const yes = await confirm({

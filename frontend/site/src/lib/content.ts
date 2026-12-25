@@ -8,10 +8,10 @@ import {
   SECTION_KEYS,
   type SiteSnapshot,
 } from '@portfolio/contract';
+import { assignBands } from './bands';
 import { byPeriod } from './dates';
 import { buildTree, flattenTree, type PageNode } from './tree';
 
-/** Downloaded and validated by integrations/content.ts before the build starts. */
 export const snapshot: SiteSnapshot = JSON.parse(
   readFileSync(resolve('.content/snapshot.json'), 'utf8'),
 );
@@ -34,7 +34,6 @@ export const homeProjects = (featured.length > 0 ? featured : projects).slice(0,
 export const pageTree = buildTree(snapshot.pages);
 export const pages = flattenTree(pageTree);
 
-/** Newest articles. Pages that only group others are skipped. */
 export const latestPages = (locale: Locale, count?: number): PageNode[] =>
   pages
     .filter((node) => docHasContent(node.page.data.body[locale]))
@@ -57,12 +56,12 @@ const hasContent: Record<SectionKey, boolean> = {
 const configured =
   snapshot.settings?.sections ?? SECTION_KEYS.map((key) => ({ key, visible: true }));
 
-/** Sections to show, in the order the owner chose. */
 export const sections: SectionKey[] = configured
   .filter((section) => section.visible && hasContent[section.key])
   .map((section) => section.key);
 
-/** Links to the blog appear once it has a page. */
+export const bands = assignBands(sections);
+
 export const hasBlog = pages.length > 0;
 
 export function siteInfo(locale: Locale) {

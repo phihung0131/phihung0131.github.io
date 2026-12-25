@@ -9,7 +9,6 @@ const SAFE_METHODS = ['GET', 'HEAD'];
 
 const forbidden = () => new ApiFailure(403, 'forbidden', 'The request was refused');
 
-/** Requires a session on every request, plus our own origin and the session's token on writes. */
 export const requireAdmin = createMiddleware<AppEnv>(async (c, next) => {
   const session = await findSession(c);
   if (!session) throw unauthorized();

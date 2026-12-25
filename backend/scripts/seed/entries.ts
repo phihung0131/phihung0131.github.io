@@ -24,7 +24,6 @@ export type SeedEntry = {
 export const t = (vi: string, en: string): LocalizedText => ({ vi, en });
 const none = t('', '');
 
-/** A made-up person. Every name, company, number and link here is fictional. */
 export const demoEntries = (media: MediaIds): SeedEntry[] => [
   {
     kind: 'profile',

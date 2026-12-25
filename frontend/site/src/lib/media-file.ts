@@ -8,6 +8,5 @@ const EXTENSIONS: Record<MediaRecord['mime'], string> = {
   'application/pdf': 'pdf',
 };
 
-/** Name of the local copy of a media file. */
 export const mediaFileName = ({ id, mime }: Pick<MediaRecord, 'id' | 'mime'>) =>
   `${id}.${EXTENSIONS[mime]}`;

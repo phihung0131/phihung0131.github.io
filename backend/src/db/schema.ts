@@ -4,25 +4,22 @@ import {
   type AnySQLiteColumn,
   index,
   integer,
+  primaryKey,
   sqliteTable,
   text,
   uniqueIndex,
 } from 'drizzle-orm/sqlite-core';
-
-/** Times are Unix milliseconds. `data` columns hold JSON text that passed the contract schemas. */
 
 const contentColumns = {
   id: text().primaryKey(),
   position: integer().notNull(),
   data: text().notNull(),
   publishedData: text('published_data'),
-  /** JSON array of the media ids in the published copy. Keeps the snapshot cheap to build. */
   publishedMedia: text('published_media'),
   staleLocale: text('stale_locale').$type<Locale>(),
   version: integer().notNull().default(1),
   createdAt: integer('created_at').notNull(),
   updatedAt: integer('updated_at').notNull(),
-  /** First publication of the current published copy; kept when it is published again. */
   publishedAt: integer('published_at'),
   lastPublishedAt: integer('last_published_at'),
 };
@@ -32,7 +29,6 @@ export const entries = sqliteTable(
   {
     ...contentColumns,
     kind: text().$type<EntryKind>().notNull(),
-    /** Only projects have slugs. */
     slug: text(),
     publishedSlug: text('published_slug'),
   },
@@ -59,7 +55,6 @@ export const pages = sqliteTable(
     index('pages_parent').on(t.parentId),
     index('pages_trashed').on(t.trashedAt),
     uniqueIndex('pages_child_slug').on(t.parentId, t.slug).where(sql`trashed_at is null`),
-    // SQLite treats null parents as different, so spaces need an index of their own.
     uniqueIndex('pages_space_slug').on(t.slug).where(sql`parent_id is null and trashed_at is null`),
   ],
 );
@@ -127,4 +122,22 @@ export const auditLog = sqliteTable(
     createdAt: integer('created_at').notNull(),
   },
   (t) => [index('audit_log_created').on(t.createdAt)],
+);
+
+export const visitDays = sqliteTable('visit_days', {
+  day: text().primaryKey(),
+  visits: integer().notNull(),
+  views: integer().notNull(),
+  pages: integer().notNull(),
+});
+
+export const visitPages = sqliteTable(
+  'visit_pages',
+  {
+    day: text().notNull(),
+    path: text().notNull(),
+    locale: text().$type<Locale>().notNull(),
+    views: integer().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.day, t.path, t.locale] })],
 );

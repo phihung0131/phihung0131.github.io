@@ -13,7 +13,7 @@ const s = useStrings(locale);
 <ul class="-mt-2">
   {
     contacts.map((contact) => (
-      <li class="flex items-center gap-2 border-b border-line py-2">
+      <li class="flex items-center gap-2 border-b border-line py-2" data-reveal="rise">
         <a href={contactHref(contact)} rel="noopener noreferrer me" class="contact-link">
           <span class="small text-muted">{contactLabel(contact, locale)}</span>
           <span class="contact-value">{contactText(contact)}</span>
@@ -54,5 +54,20 @@ const s = useStrings(locale);
   .copy-button[data-copied] :global(.check-icon) {
     display: block;
     color: var(--accent);
+    animation: pop 0.45s var(--ease);
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.3) rotate(-25deg);
+    }
+  }
+  .contact-value {
+    transition:
+      color 0.2s,
+      transform 0.45s var(--ease);
+  }
+  .contact-link:hover .contact-value {
+    transform: translateX(0.4rem);
   }
 </style>

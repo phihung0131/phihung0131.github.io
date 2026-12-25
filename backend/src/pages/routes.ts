@@ -36,14 +36,12 @@ const visibilityChangeSchema = z.strictObject({
 });
 const restoreRevisionSchema = z.strictObject({ revisionId: z.uuid(), version: z.number().int() });
 
-/** A page that was never public itself has nothing public below it either. */
 const mayBePublic = (page: PageRecord) => page.visibility === 'public' && page.status !== 'draft';
 
 const audit = (c: Context<AppEnv>, action: string, id: string) =>
   recordAudit(connect(c.env.DB), `page.${action}`, id);
 
 export const pageRoutes = new Hono<AppEnv>()
-  // A working and a published copy must fit in one D1 row of 2 MB.
   .use(limitBody(900 * 1024))
   .get('/', async (c) => c.json(await listPages(connect(c.env.DB))))
   .get('/trash', async (c) => c.json(await listTrash(connect(c.env.DB))))

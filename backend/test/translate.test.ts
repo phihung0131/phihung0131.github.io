@@ -6,7 +6,6 @@ import { Admin, expectError } from './helpers';
 type Blocks = Record<string, string>;
 type Input = { messages: { role: string; content: string }[] };
 
-/** A model that answers each call with the next reply. */
 function model(...replies: ((blocks: Blocks) => unknown)[]) {
   const asked: Blocks[] = [];
   const run = async (_: string, input: object) => {

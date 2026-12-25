@@ -18,9 +18,9 @@ import type {
   TranslateReply,
   TranslateRequest,
   Visibility,
+  VisitStats,
 } from '@portfolio/contract';
 
-/** `translation_quota`: the free allowance of the day is used up, so trying again is no use. */
 export type FailureCode = ErrorCode | 'network' | 'translation_quota';
 
 export class ApiFailure extends Error {
@@ -35,12 +35,16 @@ export class ApiFailure extends Error {
   }
 }
 
-export type Me = { email: string; csrfToken: string };
+export type Me = {
+  email: string;
+  csrfToken: string;
+  siteUrl: string;
+  expiresAt: string;
+};
 
 let csrfToken = '';
 let onSessionLost = () => {};
 
-/** Called once when the server says the session has ended. */
 export function setSessionLostHandler(handler: () => void) {
   onSessionLost = handler;
 }
@@ -102,7 +106,6 @@ async function call(
 ): Promise<Response> {
   let response = await send(method, path, body, signal);
   if (response.status === 403 && method !== 'GET') {
-    // Signing in again in another tab replaces the token. Retry once if it did change.
     const before = csrfToken;
     const me = await fetchMe();
     if (me && me.csrfToken !== before) response = await send(method, path, body, signal);
@@ -185,6 +188,8 @@ export const api = {
 
   media: {
     list: () => json<MediaRecord[]>('GET', `${admin}/media`),
+    file: async ({ id, filename, mime }: MediaRecord) =>
+      new File([await (await call('GET', mediaUrl(id))).blob()], filename, { type: mime }),
     upload: (file: File, width?: number, height?: number) => {
       const form = new FormData();
       form.set('file', file);
@@ -213,6 +218,7 @@ export const api = {
     list: () => json<SessionRecord[]>('GET', `${admin}/sessions`),
     revoke: (id: string) => empty('DELETE', `${admin}/sessions/${id}`),
   },
+  visits: () => json<VisitStats>('GET', `${admin}/visits`),
   audit: () => json<AuditRecord[]>('GET', `${admin}/audit`),
   backup: async () => (await call('GET', `${admin}/backup`)).blob(),
   deploy: () => json<DeployState>('POST', `${admin}/deploy`),

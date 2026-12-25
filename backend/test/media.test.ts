@@ -48,7 +48,6 @@ describe('cleaning', () => {
     expect(text).toContain('ICC_PROFILE');
     expect(text.endsWith(`${FRAME}${SCAN}\xff\xd9`)).toBe(true);
     expect(text).toContain('\x01\x12\0\x03\0\0\0\x01\0\x06');
-    // Orientation 6 lies on its side.
     expect([result.width, result.height]).toEqual([32, 64]);
   });
 

@@ -38,6 +38,24 @@ const vi = {
   allProjects: 'Tất cả dự án',
   allPosts: 'Vào blog',
   visitWebsite: 'Trang web',
+  dates: {
+    present: 'nay',
+    years: (count: number) => `${count} năm`,
+    months: (count: number) => `${count} tháng`,
+  },
+  contactTypes: {
+    email: 'Email',
+    phone: 'Điện thoại',
+    zalo: 'Zalo',
+    linkedin: 'LinkedIn',
+    github: 'GitHub',
+    facebook: 'Facebook',
+    website: 'Website',
+  },
+  enlarge: 'xem ảnh lớn',
+  ownerPage:
+    'Trang này dành cho chủ trang web, để lượt truy cập của chính mình không bị đếm. Trình duyệt cần bật JavaScript và cho phép lưu dữ liệu.',
+  awardPhoto: (name: string) => `Ảnh chụp giấy chứng nhận: ${name}`,
   certificate: {
     issued: 'Cấp',
     expires: 'hết hạn',
@@ -169,6 +187,24 @@ const en: Strings = {
   allProjects: 'All projects',
   allPosts: 'Go to the blog',
   visitWebsite: 'Website',
+  dates: {
+    present: 'present',
+    years: (count) => `${count} yr${count === 1 ? '' : 's'}`,
+    months: (count) => `${count} mo${count === 1 ? '' : 's'}`,
+  },
+  contactTypes: {
+    email: 'Email',
+    phone: 'Phone',
+    zalo: 'Zalo',
+    linkedin: 'LinkedIn',
+    github: 'GitHub',
+    facebook: 'Facebook',
+    website: 'Website',
+  },
+  enlarge: 'view larger',
+  ownerPage:
+    'This page is for the owner of the site, whose own visits are not counted. It needs JavaScript and browser storage.',
+  awardPhoto: (name) => `Photo of the certificate: ${name}`,
   certificate: {
     issued: 'Issued',
     expires: 'expires',

@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { idSchema, localizedText, slugSchema } from './common';
 
-/** The only editor nodes and marks the backend stores and the site renders. */
 export const DOC_NODES = [
   'doc',
   'paragraph',
@@ -26,12 +25,6 @@ export const DOC_NODES = [
 export const DOC_MARKS = ['bold', 'italic', 'strike', 'underline', 'code', 'link'] as const;
 export const CALLOUT_TONES = ['info', 'success', 'warning', 'danger'] as const;
 
-/**
- * Attributes: heading {level 2-4}, orderedList {start}, taskItem {checked},
- * codeBlock {language}, image {mediaId, alt, caption}, callout {tone},
- * tableHeader and tableCell {colspan, rowspan}, link {href}.
- * Images refer to a media id and never to a URL. Unknown attributes are rejected.
- */
 export type DocNode = {
   type: (typeof DOC_NODES)[number];
   attrs?: Record<string, string | number | boolean | null>;
@@ -115,7 +108,6 @@ export const EMPTY_DOC: DocNode = { type: 'doc', content: [{ type: 'paragraph' }
 export const visibilitySchema = z.enum(['private', 'public']);
 export type Visibility = z.infer<typeof visibilitySchema>;
 
-/** Editable content of a blog page. A page whose parentId is null is a space. */
 export const pageDataSchema = z.strictObject({
   title: localizedText(200),
   excerpt: localizedText(400),
@@ -133,7 +125,6 @@ export const createPageSchema = z.strictObject({
 });
 export const movePageSchema = z.strictObject({
   parentId: idSchema.nullable(),
-  /** Zero-based index among the new siblings. */
   index: z.number().int().min(0),
   version: z.number().int(),
 });

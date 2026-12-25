@@ -8,7 +8,6 @@ import { FieldLabel, FieldNote } from './field';
 
 type Props = FieldProps<LocalizedText> & { multiline?: boolean; hint?: string };
 
-/** One text in both languages: two joined panes side by side, or one pane on narrow screens. */
 export function LocalizedField({ name, value, onChange, multiline, hint }: Props) {
   const { labels, required, errors } = useFields();
   const labelId = `${fieldId(name)}-label`;
@@ -70,7 +69,6 @@ export function LocalePair({ children }: { children: (locale: Locale) => ReactNo
   );
 }
 
-/** The language name and its state, above the text. */
 function Pane({
   name,
   locale,

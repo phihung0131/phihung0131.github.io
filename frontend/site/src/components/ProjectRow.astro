@@ -4,6 +4,7 @@ import { useStrings } from '../i18n/strings';
 import { formatPeriod } from '../lib/dates';
 import { pagePath } from '../lib/paths';
 import LinkRow from './LinkRow.astro';
+import Picture from './Picture.astro';
 
 type Props = { project: EntryData<'project'>; locale: Locale };
 const { project, locale } = Astro.props;
@@ -16,5 +17,31 @@ const { project, locale } = Astro.props;
   meta={formatPeriod(project, locale)}
   tags={project.tags}
   tagsLabel={useStrings(locale).project.technologies}
+  transition={`project-${project.slug}`}
+  large
   data-tags={JSON.stringify(project.tags)}
-/>
+>
+  <Picture
+    id={project.coverId}
+    locale={locale}
+    sizes="(min-width: 64rem) 48vw, 100vw"
+    alt=""
+    class="row-cover"
+  />
+</LinkRow>
+
+<style is:global>
+  .row-cover {
+    aspect-ratio: 16 / 8;
+    margin-top: 1.5rem;
+    overflow: hidden;
+  }
+  .row-cover img {
+    transition: transform 0.9s var(--ease);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .link-row:hover .row-cover img {
+      transform: scale(1.04);
+    }
+  }
+</style>

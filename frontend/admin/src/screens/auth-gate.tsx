@@ -6,12 +6,9 @@ import { keys, useMe } from '@/lib/queries';
 import { openRecovery } from '@/lib/recovery';
 import { takeReturnPath } from '@/lib/return-path';
 import { Loading } from '@/ui/state';
+import { markOwner } from '@/visits/owner-mark';
 import { LoginPanel } from './login';
 
-/**
- * Shows the app only with a session. When the session ends, the login takes the place of the
- * app at the same address; editors store their unsaved text as they close.
- */
 export function AuthGate({ children }: { children: ReactNode }) {
   const me = useMe();
   const client = useQueryClient();
@@ -34,6 +31,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
     const path = pathname === '/' ? takeReturnPath() : null;
     if (path) navigate(path, { replace: true });
   }, [signedIn, pathname, navigate]);
+
+  useEffect(() => (me.data ? markOwner(me.data) : undefined), [me.data]);
 
   if (me.data) return children;
   if (me.isPending)

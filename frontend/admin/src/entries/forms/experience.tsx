@@ -1,6 +1,6 @@
 import { FieldGroup } from '@/fields/field';
 import { LocalizedField } from '@/fields/localized';
-import { MediaField } from '@/fields/media';
+import { LogoField } from '@/fields/logo';
 import { PeriodFields, UrlField } from '@/fields/simple';
 import { TagsField } from '@/fields/tags';
 import { t } from '@/strings';
@@ -22,7 +22,7 @@ export function ExperienceForm({ editor: { bind } }: FormProps<'experience'>) {
         <LocalizedField {...bind('employmentType')} />
         <LocalizedField {...bind('location')} />
         <UrlField {...bind('url')} />
-        <MediaField {...bind('logoId')} />
+        <LogoField {...bind('logoId')} />
       </FieldGroup>
     </>
   );

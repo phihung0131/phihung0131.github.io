@@ -1,0 +1,30 @@
+---
+import { MARK, MARK_SIZE } from '../lib/mark';
+
+type Props = { size: number };
+const { size } = Astro.props;
+---
+
+<svg
+  class="mark"
+  width={size}
+  height={size}
+  viewBox={`0 0 ${MARK_SIZE} ${MARK_SIZE}`}
+  aria-hidden="true"
+>
+  <path class="mark-h" d={MARK.h}></path>
+  <path class="mark-p" fill-rule="evenodd" d={MARK.p}></path>
+</svg>
+
+<style>
+  .mark {
+    flex: none;
+    overflow: visible;
+  }
+  .mark-p {
+    fill: var(--ink);
+  }
+  .mark-h {
+    fill: var(--accent);
+  }
+</style>

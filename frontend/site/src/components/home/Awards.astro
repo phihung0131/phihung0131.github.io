@@ -2,14 +2,16 @@
 import type { Locale } from '@portfolio/contract';
 import { useStrings } from '../../i18n/strings';
 import { entries } from '../../lib/content';
+import EnlargePhoto from '../EnlargePhoto.astro';
 import Section from '../Section.astro';
 import TimelineItem from '../TimelineItem.astro';
 
 type Props = { locale: Locale };
 const { locale } = Astro.props;
+const s = useStrings(locale);
 ---
 
-<Section id="award" title={useStrings(locale).sections.award}>
+<Section id="award" title={s.sections.award}>
   <ul class="rows">
     {
       entries('award').map((award) => (
@@ -17,10 +19,12 @@ const { locale } = Astro.props;
           locale={locale}
           title={award.name[locale]}
           organization={award.issuer[locale]}
-          imageId={award.imageId}
+          logoId={null}
           date={award.date}
           description={award.description[locale]}
-        />
+        >
+          <EnlargePhoto id={award.imageId} alt={s.awardPhoto(award.name[locale])} locale={locale} />
+        </TimelineItem>
       ))
     }
   </ul>

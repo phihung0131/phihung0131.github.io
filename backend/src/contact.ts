@@ -1,7 +1,6 @@
 import { contactMessageSchema } from '@portfolio/contract';
 import { count, gt } from 'drizzle-orm';
 import { Hono } from 'hono';
-import { cors } from 'hono/cors';
 import { z } from 'zod';
 import { connect } from './db/client';
 import { messages } from './db/schema';
@@ -9,9 +8,9 @@ import type { AppEnv, Env } from './env';
 import { ApiFailure } from './lib/errors';
 import { limitBody, readJson } from './lib/input';
 import { enforceRateLimit } from './lib/rate-limit';
+import { requireSiteOrigin, siteCors } from './lib/site-origin';
 
 const VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
-/** Keeps a flood that gets past Turnstile from filling the database. */
 const MAX_MESSAGES_PER_DAY = 100;
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -31,17 +30,8 @@ async function passesTurnstile(env: Env, token: string, ip: string | undefined):
 }
 
 export const contactRoutes = new Hono<AppEnv>()
-  .use(
-    cors({
-      origin: (origin, c) => (origin === c.env.SITE_ORIGIN ? origin : null),
-      allowMethods: ['POST'],
-      allowHeaders: ['Content-Type'],
-      maxAge: 600,
-    }),
-  )
-  .post('/', limitBody(32 * 1024), async (c) => {
-    if (c.req.header('Origin') !== c.env.SITE_ORIGIN)
-      throw new ApiFailure(403, 'forbidden', 'The request was refused');
+  .use(siteCors)
+  .post('/', requireSiteOrigin, limitBody(32 * 1024), async (c) => {
     await enforceRateLimit(c, c.env.CONTACT_LIMITER);
     const { turnstileToken, ...message } = await readJson(c, contactMessageSchema);
     if (!(await passesTurnstile(c.env, turnstileToken, c.req.header('CF-Connecting-IP'))))

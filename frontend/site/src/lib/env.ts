@@ -15,7 +15,6 @@ function basePath(value: string): string {
   return name ? `/${name}/` : '/';
 }
 
-/** Settings that may appear in the public site. The build token is deliberately not here. */
 export function readEnv(env: EnvSource = process.env) {
   const fixture = env.SITE_FIXTURE === '1';
   return {

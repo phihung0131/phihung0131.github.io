@@ -1,14 +1,12 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
-/** Every screen starts at the same left edge and has the same width. */
 export const COLUMN = 'w-full max-w-5xl px-4 sm:px-8';
 
 export const ScreenTitle = ({ children }: { children: ReactNode }) => (
   <h1 className="max-w-full truncate text-xl leading-tight font-semibold">{children}</h1>
 );
 
-/** A screen with its name on top and, beside it, what can be done there. */
 export const Screen = ({
   title,
   actions,

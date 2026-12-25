@@ -26,15 +26,12 @@ type Props<D extends object> = {
   title: string;
   labels: Record<string, string>;
   back?: { to: string; label: string };
-  /** Extra entries for the menu with less common actions. */
   menu?: ReactNode;
-  /** Extra controls next to the save buttons. */
   tools?: ReactNode;
   wide?: boolean;
   children: ReactNode;
 };
 
-/** The frame around every editor: title, saving, publishing, and all questions they raise. */
 export function EditorShell<D extends object>({
   editor,
   title,

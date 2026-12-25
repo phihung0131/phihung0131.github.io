@@ -1,4 +1,4 @@
-import { $, $$ } from './dom';
+import { $, $$, showDialog } from './dom';
 
 for (const toggle of $$('.tree-toggle'))
   toggle.addEventListener('click', () => {
@@ -8,21 +8,17 @@ for (const toggle of $$('.tree-toggle'))
     if (item) item.dataset.open = String(open);
   });
 
-/* ---------- Drawer ---------- */
-
 const dialog = $<HTMLDialogElement>('#tree-dialog');
 const tree = $('[data-tree]');
 const column = tree?.parentElement;
 if (dialog && tree && column) {
   $('[data-open-tree]')?.addEventListener('click', () => {
     dialog.append(tree);
-    dialog.showModal();
+    showDialog(dialog);
   });
   dialog.addEventListener('close', () => column.append(tree));
   window.matchMedia('(min-width: 64rem)').addEventListener('change', () => dialog.close());
 }
-
-/* ---------- Table of contents ---------- */
 
 const tocLinks = $$<HTMLAnchorElement>('[data-toc] a');
 const headings = tocLinks

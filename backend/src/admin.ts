@@ -16,6 +16,7 @@ import { mediaRoutes } from './media/routes';
 import { messageRoutes } from './messages';
 import { pageRoutes } from './pages/routes';
 import { translateRoutes } from './translate/routes';
+import { readVisitStats } from './visits/store';
 
 const AUDIT_LIST_LIMIT = 200;
 
@@ -26,6 +27,7 @@ export const adminRoutes = new Hono<AppEnv>()
   .route('/media', mediaRoutes)
   .route('/messages', messageRoutes)
   .route('/translate', translateRoutes)
+  .get('/visits', async (c) => c.json(await readVisitStats(connect(c.env.DB), Date.now())))
   .get('/sessions', async (c) => c.json(await listSessions(connect(c.env.DB), c.var.session.id)))
   .delete('/sessions/:id', async (c) => {
     const id = readId(c);

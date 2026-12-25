@@ -10,7 +10,6 @@ import { Input } from '@/ui/input';
 import { Labeled } from '@/ui/labeled';
 import { toolButton } from './toolbar';
 
-/** Adds https:// to a bare address such as example.com/page. */
 const complete = (value: string) =>
   /^[a-z][a-z0-9+.-]*:/i.test(value) ? value : `https://${value}`;
 
@@ -30,7 +29,6 @@ export function LinkButton({ editor }: { editor: Editor }) {
     if (!result.success) return setInvalid(true);
     setOpen(false);
     const chain = editor.chain().focus().extendMarkRange('link');
-    // Without a selection there is no text to turn into a link, so the address itself is used.
     if (editor.state.selection.empty && !active)
       chain
         .insertContent({

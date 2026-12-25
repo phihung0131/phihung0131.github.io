@@ -1,7 +1,6 @@
 import { type ReactNode, useId } from 'react';
 import { cn } from '@/lib/cn';
 
-/** A label tied to one control outside of an editor form. */
 export function Labeled({
   label,
   inline,

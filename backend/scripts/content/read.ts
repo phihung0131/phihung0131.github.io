@@ -5,7 +5,6 @@ import { buildContent } from './build';
 
 const load = async (path: string) => (await import(pathToFileURL(path).href)).default;
 
-/** Reads `content.mjs`, the files in `media/`, and `pages.mjs` when there is one. */
 export async function readContent(folder: string) {
   const pagesFile = join(folder, 'pages.mjs');
   return buildContent(

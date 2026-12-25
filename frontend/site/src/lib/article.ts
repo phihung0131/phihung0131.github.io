@@ -4,7 +4,6 @@ import { loadHighlighter } from './highlight';
 import { pictureHtml } from './media';
 import { collectNodes, renderDoc } from './render-doc';
 
-/** Loads the pictures and languages a document needs, then renders it. */
 export async function renderArticle(doc: DocNode, locale: Locale) {
   const languages = collectNodes(doc, 'codeBlock').map((node) =>
     typeof node.attrs?.language === 'string' ? node.attrs.language : null,

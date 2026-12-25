@@ -12,7 +12,6 @@ const isFrameHeader = (marker: number) =>
   marker !== MARKER.JPG &&
   marker !== MARKER.DAC;
 
-/** Decoding tables, the colour profile and the Adobe colour transform. Everything else is dropped. */
 function isKept(bytes: Uint8Array, offset: number, marker: number): boolean {
   if (marker === MARKER.DHT || marker === MARKER.DAC || isFrameHeader(marker)) return true;
   if (marker >= MARKER.SOS && marker <= MARKER.EXP) return true;
@@ -20,7 +19,6 @@ function isKept(bytes: Uint8Array, offset: number, marker: number): boolean {
   return marker === APP14 && ascii(bytes, offset + 4, 5) === 'Adobe';
 }
 
-/** Reads the EXIF orientation, or 1 (upright) when there is none. */
 function readOrientation(segment: Uint8Array): number {
   const TIFF = 10;
   if (ascii(segment, 4, 6) !== 'Exif\0\0' || segment.length < TIFF + 8) return 1;
@@ -39,7 +37,6 @@ function readOrientation(segment: Uint8Array): number {
   return 1;
 }
 
-/** An EXIF segment that holds the orientation and nothing else. */
 const orientationSegment = (orientation: number) =>
   Uint8Array.from([
     ...[0xff, APP1, 0, 34, 0x45, 0x78, 0x69, 0x66, 0, 0],
@@ -48,7 +45,6 @@ const orientationSegment = (orientation: number) =>
     ...[0, 0, 0, 0],
   ]);
 
-/** Finds the marker that ends the compressed data. Stuffed bytes and restart markers belong to it. */
 function endOfScan(bytes: Uint8Array, start: number): number {
   let at = bytes.indexOf(0xff, start);
   while (at !== -1 && at + 1 < bytes.length) {
@@ -69,7 +65,6 @@ export function cleanJpeg(bytes: Uint8Array): CleanFile {
     while (bytes[offset] === 0xff && bytes[offset + 1] === 0xff) offset++;
     const marker = bytes[offset + 1] ?? 0;
     if (bytes[offset] !== 0xff) throw new UncleanFile('Damaged JPEG');
-    // Anything after this marker, such as a hidden second photo, is dropped.
     if (marker === MARKER.EOI) break;
     if (offset + 4 > bytes.length) throw new UncleanFile('Truncated JPEG');
     let end = offset + 2 + view.getUint16(offset + 2);

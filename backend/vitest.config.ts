@@ -15,7 +15,6 @@ export default defineConfig({
   test: {
     include: ['test/**/*.test.ts'],
     setupFiles: ['test/setup.ts'],
-    // Some tests send a hundred requests, which takes longer on a busy machine or in CI.
     testTimeout: 30_000,
   },
 });

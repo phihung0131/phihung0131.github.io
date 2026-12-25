@@ -3,7 +3,6 @@ import type { Translate } from './translator';
 
 export const hasWords = (text: string) => /\p{L}/u.test(text);
 
-/** Cuts after the last sentence, or else the last word, that fits. */
 export function splitLong(text: string, max: number = TRANSLATE_LIMITS.characters): string[] {
   const parts: string[] = [];
   let rest = text;
@@ -18,7 +17,6 @@ export function splitLong(text: string, max: number = TRANSLATE_LIMITS.character
   return [...parts, rest];
 }
 
-/** One line of text. The spaces around it stay as they are. */
 export async function translateLine(text: string, translate: Translate): Promise<string> {
   const parts = splitLong(text).map(async (part) => {
     if (!hasWords(part)) return part;
@@ -28,7 +26,6 @@ export async function translateLine(text: string, translate: Translate): Promise
   return (await Promise.all(parts)).join('');
 }
 
-/** Plain text of a form field. Line breaks and "- " list markers carry its layout. */
 export async function translateText(text: string, translate: Translate): Promise<string> {
   const lines = text.split('\n').map(async (line) => {
     const [marker = ''] = /^\s*(- )?/.exec(line) ?? [];

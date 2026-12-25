@@ -6,7 +6,6 @@ import { id, t } from './build';
 import { pages } from './pages';
 import { collections, profile, settings } from './profile';
 
-/** The owner's photo is used on their own computer only. It is ignored by git. */
 const LOCAL_PORTRAIT = resolve('../../.local/portrait.png');
 
 const covers: Record<Cover, MediaRecord['alt']> = {

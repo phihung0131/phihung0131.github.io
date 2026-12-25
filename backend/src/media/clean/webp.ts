@@ -2,7 +2,6 @@ import { ascii, type CleanFile, concat, UncleanFile, viewOf } from './bytes';
 
 const HEADER_LENGTH = 12;
 const KEPT = new Set(['VP8 ', 'VP8L', 'VP8X', 'ALPH', 'ANIM', 'ANMF', 'ICCP']);
-/** VP8X flags that announce the EXIF and XMP chunks, which are dropped. */
 const METADATA_FLAGS = 0x08 | 0x04;
 
 const readUint24 = (bytes: Uint8Array, at: number) =>
@@ -25,7 +24,6 @@ function readSize(type: string, data: Uint8Array) {
   return null;
 }
 
-/** An animation frame holds a 16-byte header and then chunks of its own. */
 const FRAME_HEADER = 8 + 16;
 const FRAME_CHUNKS = ['VP8 ', 'VP8L', 'ALPH'];
 

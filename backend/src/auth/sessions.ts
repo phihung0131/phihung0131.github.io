@@ -11,18 +11,14 @@ import { isAllowedEmail } from './allowlist';
 const HOUR = 60 * 60 * 1000;
 const ABSOLUTE_LIFETIME = 7 * 24 * HOUR;
 const IDLE_LIFETIME = 24 * HOUR;
-/** Activity is saved at most this often, to spare D1 writes. */
 const TOUCH_INTERVAL = HOUR;
 
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 
-/** Browsers do not all accept Secure cookies on http://localhost, so local work uses a plain one. */
 function sessionCookie(c: Context<AppEnv>) {
   const secure = !isLocalRequest(c.env, c.req.url);
   return {
     name: secure ? '__Host-session' : 'session',
-    // Strict still works after the Google redirect: the page is public, and its own
-    // requests to the API are same-site.
     options: { httpOnly: true, secure, sameSite: 'Strict', path: '/' } as const,
   };
 }
@@ -65,11 +61,11 @@ export async function findSession(c: Context<AppEnv>): Promise<Session | null> {
         gt(sessions.lastSeenAt, now - IDLE_LIFETIME),
       ),
     );
-  // Removing an address from ADMIN_EMAILS ends its sessions too.
   if (!row || !isAllowedEmail(c.env, row.email)) return null;
   if (row.lastSeenAt < now - TOUCH_INTERVAL)
     await db.update(sessions).set({ lastSeenAt: now }).where(eq(sessions.id, row.id));
-  return { id: row.id, email: row.email, csrfToken: await sha256(`csrf:${token}`) };
+  const csrfToken = await sha256(`csrf:${token}`);
+  return { id: row.id, email: row.email, csrfToken, expiresAt: row.expiresAt };
 }
 
 export async function listSessions(db: Db, currentId: string): Promise<SessionRecord[]> {

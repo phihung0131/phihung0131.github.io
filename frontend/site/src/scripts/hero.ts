@@ -1,11 +1,14 @@
 import { scroll } from 'motion';
-// The mini version uses the browser's own animations and is a fraction of the size.
 import { animate } from 'motion/mini';
+import { $, allowsMotion } from './dom';
 
-/** The portrait grows slowly inside its frame while the page scrolls. */
-const hero = document.querySelector<HTMLElement>('[data-hero]');
-if (hero && window.matchMedia('(prefers-reduced-motion: no-preference)').matches)
-  scroll(
-    animate('[data-hero-photo]', { transform: ['scale(1)', 'scale(1.06)'] }, { ease: 'linear' }),
-    { target: hero, offset: ['start start', 'end start'] },
-  );
+const hero = $('[data-hero]');
+if (hero && allowsMotion()) {
+  const whileLeaving = { target: hero, offset: ['start start', 'end start'] } satisfies Parameters<
+    typeof scroll
+  >[1];
+  const move = (selector: string, transform: string[]) =>
+    scroll(animate(selector, { transform }, { ease: 'linear' }), whileLeaving);
+  move('[data-hero-photo]', ['scale(1) translateY(0%)', 'scale(1.12) translateY(-6%)']);
+  move('[data-hero-name]', ['translateX(0%)', 'translateX(-5%)']);
+}

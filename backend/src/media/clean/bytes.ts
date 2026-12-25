@@ -1,7 +1,5 @@
-/** A file without private metadata. The size in pixels is null when the format hides it. */
 export type CleanFile = { bytes: Uint8Array; width: number | null; height: number | null };
 
-/** The file is damaged, or holds metadata that cannot be removed. */
 export class UncleanFile extends Error {}
 
 export const ascii = (bytes: Uint8Array, start: number, length: number) =>

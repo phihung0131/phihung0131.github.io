@@ -1,6 +1,5 @@
 import { $ } from './dom';
 
-/** Uses the language chosen earlier on this site, then the browser's. The links stay as a fallback. */
 function preferredLocale(): 'vi' | 'en' {
   try {
     const saved = localStorage.getItem('locale');

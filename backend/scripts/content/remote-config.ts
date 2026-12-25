@@ -1,13 +1,11 @@
 import type { Unstable_Config } from 'wrangler';
 
-/** The ids in the repository are made of zeros until the owner creates the real resources. */
 function assertRealId(id: string | undefined, name: string): string {
   if (!id || /^[0-]+$/.test(id))
     throw new Error(`Set the id of ${name} in wrangler.jsonc first. Nothing was changed.`);
   return id;
 }
 
-/** Bindings are local unless the configuration marks them, so this is a marked copy. */
 export function remoteConfig(
   config: Pick<
     Unstable_Config,

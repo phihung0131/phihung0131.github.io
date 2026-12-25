@@ -26,10 +26,10 @@ const latest = latestPages(locale, 8);
       </Section>
     ) : (
       <BlogShell locale={locale}>
-        <h1 class="heading">{s.title}</h1>
+        <h1 class="heading mask enter-line"><span>{s.title}</span></h1>
         <p class="mt-2 text-muted">{s.intro}</p>
 
-        <h2 class="title mt-10 border-t border-line pt-8">{s.spaces}</h2>
+        <h2 class="statement mt-10">{s.spaces}</h2>
         <ul class="rows mt-6">
           {pageTree.map((space) => (
             <LinkRow
@@ -43,7 +43,7 @@ const latest = latestPages(locale, 8);
 
         {latest.length > 0 && (
           <>
-            <h2 class="title mt-10 border-t border-line pt-8">{s.latest}</h2>
+            <h2 class="statement mt-14">{s.latest}</h2>
             <ul class="rows mt-6">
               {latest.map((node) => (
                 <PostRow node={node} locale={locale} />

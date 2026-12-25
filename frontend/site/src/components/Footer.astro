@@ -4,6 +4,7 @@ import { useStrings } from '../i18n/strings';
 import { contactHref, contactLabel, contactText } from '../lib/contact';
 import { contacts, hasBlog, now, siteInfo } from '../lib/content';
 import { pagePath, sitePath } from '../lib/paths';
+import Mark from './Mark.astro';
 
 type Props = { locale: Locale; hasContact: boolean };
 const { locale, hasContact } = Astro.props;
@@ -11,7 +12,7 @@ const s = useStrings(locale);
 const site = siteInfo(locale);
 ---
 
-<footer id="footer" class="slab">
+<footer id="footer" class="footer slab">
   <div class:list={["wrap grid gap-8 pb-8", !hasContact && "pt-14"]}>
     {
       !hasContact && contacts.length > 0 && (
@@ -28,7 +29,10 @@ const site = siteInfo(locale);
       )
     }
     <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-1 border-t border-line pt-4 text-muted">
-      <p>© {new Date(now).getUTCFullYear()} {site.name}</p>
+      <p class="flex items-center gap-3">
+        <Mark size={20} />
+        <span>© {new Date(now).getUTCFullYear()} {site.name}</span>
+      </p>
       <ul class="flex flex-wrap gap-x-6">
         <li><a class="tap hover:text-ink" href={pagePath(locale, 'cv')}>{s.nav.cv}</a></li>
         {hasBlog && <li><a class="tap hover:text-ink" href={pagePath(locale, 'blog')}>{s.nav.blog}</a></li>}
@@ -38,3 +42,9 @@ const site = siteInfo(locale);
     </div>
   </div>
 </footer>
+
+<style>
+  .footer {
+    background: var(--band);
+  }
+</style>

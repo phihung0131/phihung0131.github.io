@@ -35,7 +35,6 @@ export const testEnv: Env = {
   TRANSLATE_MODEL: 'test-model',
 };
 
-/** Stands in for Google, Turnstile and GitHub. */
 export const outbound = {
   claims: {} as Record<string, unknown>,
   turnstileSuccess: true,
@@ -67,7 +66,6 @@ export const outbound = {
 };
 
 let nextIp = 0;
-/** A new address for each test client, so that tests do not share rate limits. */
 export const newIp = () => `10.0.${nextIp >> 8}.${nextIp++ & 255}`;
 
 type CallOptions = RequestInit & { env?: Partial<Env>; origin?: string };
@@ -89,7 +87,6 @@ export const cookieFrom = (response: Response) =>
     .map((cookie) => cookie.split(';')[0])
     .join('; ');
 
-/** Runs the Google flow. `claims` override what a correct ID token would hold. */
 export async function googleSignIn(claims: Record<string, unknown> = {}): Promise<Response> {
   const start = await call('/api/auth/google/start');
   const location = new URL(start.headers.get('Location') ?? '');
@@ -134,7 +131,6 @@ export class Admin {
     });
   }
 
-  /** Sends a request that must succeed. */
   async ok<T = unknown>(method: string, path: string, body?: unknown): Promise<T> {
     const response = await this.request(method, path, body);
     const text = await response.text();
@@ -149,7 +145,6 @@ export class Admin {
     return result.record;
   }
 
-  /** Creates a page that is public and published. */
   async publicPage(slug: string, parentId: string | null = null, changes: Partial<PageData> = {}) {
     const page = await this.ok<PageRecord>('POST', '/pages', {
       parentId,
@@ -231,7 +226,6 @@ export function pngChunk(type: string, data: Uint8Array): number[] {
   return [...length, ...text(type), ...data, 0, 0, 0, 0];
 }
 
-/** Structurally valid, which is all the server checks. */
 export function png(extraChunks: number[] = []): Uint8Array<ArrayBuffer> {
   const header = Uint8Array.of(0, 0, 0, 2, 0, 0, 0, 3, 8, 6, 0, 0, 0);
   return Uint8Array.from([

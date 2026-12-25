@@ -2,7 +2,6 @@ import type { Context } from 'hono';
 import type { AppEnv } from '../env';
 import { ApiFailure } from './errors';
 
-/** One IPv6 customer usually owns a whole /64 network, so its addresses share a key. */
 export function clientKey(ip: string): string {
   if (!ip.includes(':')) return ip;
   const [prefix = ''] = ip.split('::');

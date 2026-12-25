@@ -5,7 +5,6 @@ import { preview } from 'astro';
 import { readEnv } from '../src/lib/env';
 import { withBase } from '../src/lib/paths';
 
-/** Prints the built CV pages to dist/cv/<locale>.pdf. Run it after the build. */
 const PORT = 4323;
 const { basePath } = readEnv();
 const server = await preview({ server: { port: PORT }, logLevel: 'error' });

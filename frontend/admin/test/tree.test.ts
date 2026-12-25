@@ -6,7 +6,6 @@ const page = (id: string, parentId: string | null, position: number) => ({
   parentId,
   position,
 });
-/* a > (a1 > a11, a2, a3), b */
 const pages = [
   page('b', null, 1),
   page('a', null, 0),

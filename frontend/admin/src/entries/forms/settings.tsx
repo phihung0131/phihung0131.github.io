@@ -2,6 +2,7 @@ import { FieldGroup, FieldNote, FieldRow } from '@/fields/field';
 import { LocalizedField } from '@/fields/localized';
 import { MediaField } from '@/fields/media';
 import { TextField } from '@/fields/simple';
+import { SITE_PAPER } from '@/lib/contrast';
 import { t } from '@/strings';
 import { SortableList } from '@/ui/sortable';
 import { Switch } from '@/ui/switch';
@@ -17,8 +18,8 @@ export function SettingsForm({ editor: { bind, data, set } }: FormProps<'setting
       </FieldGroup>
       <FieldGroup title={t.fields.groups.look}>
         <FieldRow>
-          <ColourField {...bind('accentLight')} background="#f7f9f7" />
-          <ColourField {...bind('accentDark')} background="#0b0d0c" />
+          <ColourField {...bind('accentLight')} background={SITE_PAPER.light} />
+          <ColourField {...bind('accentDark')} background={SITE_PAPER.dark} />
         </FieldRow>
         <FieldRow>
           <TextField {...bind('logoText')} />

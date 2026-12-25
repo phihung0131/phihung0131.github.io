@@ -6,7 +6,6 @@ import { pageRevisions, pages } from '../db/schema';
 import { notFound } from '../lib/errors';
 import { reachablePages } from './tree';
 
-/** Leaves the page bodies in the database. */
 const summaryColumns = {
   id: pages.id,
   parentId: pages.parentId,
@@ -59,7 +58,6 @@ export async function listTrash(db: Db): Promise<PageSummary[]> {
   return rows.map((row) => toSummary(row, false));
 }
 
-/** Pages in the trash can be read, so that the author can check them before restoring. */
 export async function getPage(db: Db, id: string): Promise<PageRecord> {
   const [[row], tree] = await db.batch([
     db

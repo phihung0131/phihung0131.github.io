@@ -13,11 +13,9 @@ async function toRequest(incoming: IncomingMessage): Promise<Request> {
   });
 }
 
-/** Serves the mock from the development server, so nothing of it can reach the build. */
 export const mockApi = (): Plugin => ({
   name: 'mock-api',
   configureServer(server) {
-    // Loaded through Vite, because Node cannot resolve the contract's TypeScript imports.
     const handler = async () => {
       const mock = await server.ssrLoadModule('/mock/api.ts');
       return (mock.createMockApi as typeof createMockApi)();

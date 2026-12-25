@@ -28,7 +28,6 @@ type Props<T> = {
   children: (item: T) => ReactNode;
 };
 
-/** A vertical list that can be sorted with a mouse, a finger or the keyboard. */
 export function SortableList<T>({ items, id, name, onReorder, children }: Props<T>) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),

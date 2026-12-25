@@ -84,7 +84,6 @@ export async function createEntry(db: Db, kind: EntryKind, input: unknown): Prom
   return getEntry(db, kind, id);
 }
 
-/** The version check is part of the UPDATE, so two writers can never both succeed. */
 async function updateEntry(
   db: Db,
   current: EntryRecord,
@@ -176,7 +175,6 @@ export async function reorderEntries(
   return listEntries(db, kind);
 }
 
-/** Reports whether the entry was on the public site. */
 export async function deleteEntry(db: Db, kind: EntryKind, id: string): Promise<boolean> {
   const [removed] = await db
     .delete(entries)

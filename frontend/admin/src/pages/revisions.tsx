@@ -16,7 +16,6 @@ import { PageArticle } from './preview';
 export function PageRevisions({ editor, page }: { editor: PageEditorState; page: PageRecord }) {
   const [open, setOpen] = useState<PageRevision | null>(null);
   const confirm = useConfirm();
-  // Every save may add a revision, so the version is part of the key.
   const query = useQuery({
     queryKey: [...keys.revisions(page.id), page.version],
     queryFn: () => api.pages.revisions(page.id),

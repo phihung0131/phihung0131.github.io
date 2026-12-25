@@ -12,7 +12,6 @@ function isNested(tags: string[]): boolean {
   return open.length === 0;
 }
 
-/** Word order can move whole tags, but none may appear, vanish or cross another. */
 function keepsTags(source: string, translation: string): boolean {
   const before = tagsOf(source);
   const after = tagsOf(translation);
@@ -23,7 +22,6 @@ function keepsTags(source: string, translation: string): boolean {
 const keepsLinks = (source: string, translation: string) =>
   (source.match(URL_PATTERN) ?? []).every((url) => translation.includes(url));
 
-/** Generous, because a short label can grow a lot. Catches chatter, loops and lost sentences. */
 function hasSaneLength(source: string, translation: string): boolean {
   const { length } = translation;
   return length <= source.length * 4 + 80 && length >= (source.length - 40) / 4;
@@ -35,7 +33,6 @@ export const isUsable = (source: string, translation: string): boolean =>
   keepsLinks(source, translation) &&
   hasSaneLength(source, translation);
 
-/** An unchanged product name is right. An unchanged sentence was probably skipped. */
 export function isSkippedSentence(source: string, translation: string): boolean {
   const words =
     source

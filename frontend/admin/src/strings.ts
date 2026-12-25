@@ -11,8 +11,6 @@ import { MEDIA_LIMITS } from '@portfolio/contract';
 import type { FailureCode } from './lib/api';
 import type { SectionKey } from './lib/queries';
 
-/** Every text of the interface. */
-
 const maxFileSize = `${MEDIA_LIMITS.maxBytes / 1024 / 1024} MB`;
 
 type EntryStrings = {
@@ -458,6 +456,24 @@ export const t = {
     missingIn: (locale: Locale) => `Thiếu ${locales[locale]}`,
     staleIn: (locale: Locale) => `${locales[locale]} chưa cập nhật`,
   },
+  visits: {
+    title: 'Lượt truy cập',
+    periods: { today: 'Hôm nay', last7Days: '7 ngày', last30Days: '30 ngày', total: 'Tổng cộng' },
+    visitsUnit: 'lượt truy cập',
+    views: (count: string) => `${count} lượt xem`,
+    chart: '30 ngày gần đây',
+    chartLabel: 'Lượt truy cập theo ngày, dùng phím mũi tên để xem từng ngày',
+    day: (date: string, visits: string, views: string) =>
+      `${date}: ${visits} lượt truy cập, ${views} lượt xem`,
+    table: 'Xem dạng bảng',
+    columns: { date: 'Ngày', visits: 'Lượt truy cập', views: 'Lượt xem' },
+    topPages: 'Trang được xem nhiều',
+    topPagesEmpty: 'Không có lượt xem nào trong 30 ngày qua.',
+    home: 'Trang chủ',
+    empty: 'Chưa có lượt truy cập nào',
+    emptyBody: 'Số liệu sẽ hiện ở đây khi có người mở trang công khai.',
+    ownerNote: 'Lượt xem của chính bạn không được tính khi trình duyệt này đang đăng nhập.',
+  },
   deploy: { explain: deployExplain },
 
   pages: {
@@ -630,6 +646,28 @@ export const t = {
     pdfTooLarge: (size: string) =>
       `Tệp PDF nặng ${size}, vượt mức tối đa ${maxFileSize}. Trình duyệt không tự nén được PDF, hãy giảm dung lượng bằng chức năng xuất PDF cỡ nhỏ rồi tải lại.`,
     failed: (name: string, reason: string) => `${name}: ${reason}`,
+  },
+
+  crop: {
+    title: 'Cắt logo thành hình vuông',
+    action: 'Cắt ảnh',
+    fieldHint:
+      'Có thể kéo thả hoặc dán ảnh vào đây. Bạn sẽ cắt ảnh thành hình vuông trước khi lưu.',
+    pickerHint:
+      'Kéo thả hoặc dán một ảnh vào đây. Bạn sẽ cắt ảnh thành hình vuông trước khi tải lên.',
+    frame: 'Khung cắt ảnh',
+    help: 'Kéo để di chuyển, lăn chuột hoặc chụm hai ngón tay để phóng to, thu nhỏ. Trên bàn phím, chọn khung rồi dùng phím mũi tên, dấu + và dấu −.',
+    zoom: 'Phóng to',
+    zoomIn: 'Phóng to thêm',
+    zoomOut: 'Thu nhỏ bớt',
+    fit: 'Vừa khung',
+    fill: 'Lấp đầy',
+    background: 'Nền',
+    white: 'Trắng',
+    transparent: 'Trong suốt',
+    preview: 'Xem trước ở cỡ thật',
+    output: (side: number) => `Ảnh lưu: ${side} × ${side} px`,
+    save: 'Lưu logo',
   },
 
   inbox: {

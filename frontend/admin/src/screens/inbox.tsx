@@ -88,7 +88,6 @@ function Message({ message, onClose }: { message: MessageRecord; onClose: () => 
     },
   });
 
-  // Opening a message marks it as read, once.
   const opened = useRef(false);
   const { mutate } = setRead;
   useEffect(() => {

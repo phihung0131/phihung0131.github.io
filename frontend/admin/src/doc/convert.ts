@@ -23,7 +23,6 @@ const spans = (attrs: Attrs) => ({
   rowspan: clampInteger(attrs.rowspan, 1, 100),
 });
 
-/** Exactly the attributes that the contract allows. Every other attribute is left out. */
 const attributes: Partial<Record<DocNode['type'], (attrs: Attrs) => DocNode['attrs']>> = {
   heading: ({ level }) => ({ level: clampInteger(level, 2, 4) }),
   orderedList: ({ start }) => ({ start: clampInteger(start ?? 1, 0, 100_000) }),
@@ -68,10 +67,6 @@ function toNode(node: JSONContent): DocNode[] {
 
 const isBlank = (node: DocNode) => node.type === 'paragraph' && !node.content?.length;
 
-/**
- * Editor state to stored document. The editor adds an empty line below a final code block or
- * image as soon as the cursor moves. Such lines are left out, or a click would count as an edit.
- */
 export function toDoc(json: JSONContent): DocNode {
   const [doc] = toNode(json);
   const content = doc?.type === 'doc' ? (doc.content ?? []) : [];
@@ -79,14 +74,9 @@ export function toDoc(json: JSONContent): DocNode {
   return end > 0 ? { type: 'doc', content: content.slice(0, end) } : EMPTY_DOC;
 }
 
-/** Stored document to editor state. The editor needs at least one block. */
 export const fromDoc = (doc: DocNode): JSONContent =>
   (doc.content?.length ? doc : EMPTY_DOC) as JSONContent;
 
-/**
- * Headings, lists, tables, images and code without the prose, as a frame for a translation.
- * Code is the same in every language, so it stays.
- */
 export function outline(node: DocNode): DocNode {
   if (node.type === 'codeBlock') return node;
   const attrs = node.type === 'image' ? { ...node.attrs, alt: '', caption: '' } : node.attrs;

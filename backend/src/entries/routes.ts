@@ -41,7 +41,6 @@ export const entryRoutes = new Hono<AppEnv>()
     await recordAudit(db, 'entry.create', `${kind}/${record.id}`);
     return c.json(record);
   })
-  // Registered before /:kind/:id, which would match it too.
   .put('/:kind/order', async (c) => {
     const kind = readKind(c);
     const db = connect(c.env.DB);

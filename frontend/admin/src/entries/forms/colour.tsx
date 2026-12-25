@@ -1,12 +1,11 @@
 import type { FieldProps } from '@/fields/context';
 import { Field } from '@/fields/field';
-import { contrast } from '@/lib/contrast';
+import { contrast, UNSET_COLOUR } from '@/lib/contrast';
 import { t } from '@/strings';
 import { Input } from '@/ui/input';
 
 const isColour = (value: string) => /^#[0-9a-f]{6}$/i.test(value);
 
-/** A colour with a sample on the background it will be used on, and its measured contrast. */
 export function ColourField({
   name,
   value,
@@ -29,7 +28,7 @@ export function ColourField({
             type="color"
             aria-hidden
             tabIndex={-1}
-            value={isColour(value) ? value : '#000000'}
+            value={isColour(value) ? value : UNSET_COLOUR}
             onChange={(event) => onChange(event.target.value)}
             className="h-9 w-12 shrink-0 rounded-md border border-edge bg-raised p-1 touch:h-11"
           />

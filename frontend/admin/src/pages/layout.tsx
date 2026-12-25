@@ -14,7 +14,6 @@ import { MoveDialog } from './move-dialog';
 import { PageTree } from './tree-view';
 import { useTrashPage } from './use-trash-page';
 
-/** The tree stays beside the page. On phones and tablets it is a screen of its own. */
 export function PagesLayout() {
   const query = usePages();
   const pages = query.data ?? [];
@@ -26,7 +25,6 @@ export function PagesLayout() {
 
   const onTrash = async (page: PageSummary) => {
     const gone = await trash(page);
-    // Unsaved text stays in the recovery copy and comes back if the page is restored.
     if (openId && gone.includes(openId)) navigate('/pages', { state: WITHOUT_ASKING });
   };
 

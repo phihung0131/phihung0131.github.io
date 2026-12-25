@@ -4,7 +4,6 @@ import type { BlockCommand } from './blocks';
 
 export type SlashQuery = { from: number; to: number; text: string };
 
-/** The text after a slash that starts a word, up to the cursor. */
 export function readSlash(editor: Editor): SlashQuery | null {
   const { selection } = editor.state;
   const { $from } = selection;

@@ -23,7 +23,6 @@ function fontsFor({ stretch, weight }: LetterStyle): Font[] {
   return fonts;
 }
 
-/** Each letter comes from the first file that has it. Letters outside both files are skipped. */
 function glyphs(text: string, style: LetterStyle) {
   const fonts = fontsFor(style);
   return Array.from(text.normalize('NFC')).flatMap((letter) => {
@@ -35,11 +34,9 @@ function glyphs(text: string, style: LetterStyle) {
   });
 }
 
-/** Width of a line in em. */
 export const measure = (text: string, style: LetterStyle): number =>
   glyphs(text, style).reduce((sum, { advance }) => sum + advance + style.letterSpacing, 0);
 
-/** A line of text as SVG shapes, so that no font has to be installed where the build runs. */
 export function drawLine(text: string, style: LetterStyle, x: number, y: number, size: number) {
   let cursor = x;
   const shapes = glyphs(text, style).map(({ glyph, unitsPerEm, advance }) => {

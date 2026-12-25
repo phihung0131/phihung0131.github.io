@@ -18,7 +18,6 @@ type Props<D extends object> = {
   labels: Record<string, string>;
 };
 
-/** What the author should know before going on: recovered text, outdated or missing language. */
 export function Notices<D extends object>({ editor, labels }: Props<D>) {
   const { recovered, record, showMissing, missing } = editor;
   const stale = record?.staleLocale;

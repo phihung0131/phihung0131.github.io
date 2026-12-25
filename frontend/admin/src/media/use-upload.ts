@@ -9,13 +9,11 @@ import { keys } from '@/lib/queries';
 import { t } from '@/strings';
 import { prepareUpload } from './prepare';
 
-/** An image is made smaller here, but only the author can make a PDF smaller. */
 const explain = (error: unknown, file: File) =>
   error instanceof ApiFailure && error.code === 'too_large' && file.type === 'application/pdf'
     ? t.media.pdfTooLarge(formatBytes(file.size))
     : errorMessage(error);
 
-/** Uploads files one after another and reports each failure by file name. */
 export function useUpload() {
   const client = useQueryClient();
   const [pending, setPending] = useState(0);

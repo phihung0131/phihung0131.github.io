@@ -16,15 +16,12 @@ const insertAll = (db: Db, content: Content): BatchItem<'sqlite'>[] => [
 const putFiles = (store: Store, content: Content) =>
   Promise.all(content.files.map(({ row, bytes }) => store.MEDIA.put(row.id, bytes)));
 
-/** For the local database only. The rows change in one transaction, so a failure keeps the old ones. */
 export async function replaceContent(store: Store, content: Content): Promise<void> {
   const db = connect(store.DB);
   const { keys: oldFiles } = await store.MEDIA.list();
   await putFiles(store, content);
   await db.batch([
     db.delete(entries),
-    // Deleting a parent moves its children to the top level, where equal slugs would collide.
-    // The unique indexes ignore trashed pages.
     db.update(pages).set({ trashedAt: Date.now() }),
     db.delete(pages),
     db.delete(media),
@@ -35,7 +32,6 @@ export async function replaceContent(store: Store, content: Content): Promise<vo
   await Promise.all(oldFiles.map((key) => store.MEDIA.delete(key.name)));
 }
 
-/** Refuses a site that has content, and deletes nothing. */
 export async function fillEmptySite(store: Store, content: Content): Promise<void> {
   const db = connect(store.DB);
   const existing = await db.batch([

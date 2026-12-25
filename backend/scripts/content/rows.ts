@@ -7,7 +7,6 @@ import type { prepareMedia } from '../../src/media/store';
 export type Content = {
   files: Awaited<ReturnType<typeof prepareMedia>>[];
   entries: (typeof entries.$inferInsert)[];
-  /** Parents come before their children. */
   pages: (typeof pages.$inferInsert)[];
   messages: (typeof messages.$inferInsert)[];
 };
@@ -22,7 +21,6 @@ function publishedColumns(kind: string, data: object, publishedAt: number) {
   };
 }
 
-/** Follows the same rules as saving, and publishing, through the API. */
 export function entryRow(
   kind: EntryKind,
   position: number,

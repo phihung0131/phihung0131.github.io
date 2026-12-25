@@ -12,7 +12,8 @@ const { apiUrl, turnstileSiteKey } = readEnv();
 {
   apiUrl && turnstileSiteKey && (
     <form
-      class="js-only grid gap-5"
+      class="js-only grid content-start gap-5"
+      data-reveal="rise"
       novalidate
       aria-labelledby="contact-form-title"
       data-contact-form
@@ -73,8 +74,8 @@ const { apiUrl, turnstileSiteKey } = readEnv();
     resize: vertical;
   }
   .field [aria-invalid="true"] {
-    border-color: #f3b0a6;
-    box-shadow: inset 0 0 0 1px #f3b0a6;
+    border-color: var(--slab-danger);
+    box-shadow: inset 0 0 0 1px var(--slab-danger);
   }
   .form-status {
     flex: 1 1 16rem;
@@ -84,6 +85,6 @@ const { apiUrl, turnstileSiteKey } = readEnv();
     font-weight: 600;
   }
   .form-status[data-state="error"] {
-    color: #f3b0a6;
+    color: var(--slab-danger);
   }
 </style>

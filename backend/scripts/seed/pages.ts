@@ -76,7 +76,6 @@ type Copy = Record<
   string
 >;
 
-/** Shows every node and mark that the contract allows. */
 const guide = (c: Copy, imageId: string) =>
   doc(
     p(

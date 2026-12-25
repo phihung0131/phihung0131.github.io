@@ -1,7 +1,6 @@
 import { LOCALES, type Locale } from './common';
 import type { DocNode } from './pages';
 
-/** True when a document has any visible content. */
 export function docHasContent(node: DocNode): boolean {
   if (node.type === 'text') return (node.text ?? '').trim() !== '';
   if (node.type === 'image' || node.type === 'horizontalRule') return true;
@@ -11,7 +10,6 @@ export function docHasContent(node: DocNode): boolean {
 const isDoc = (value: unknown): value is DocNode =>
   typeof value === 'object' && value !== null && (value as DocNode).type === 'doc';
 
-/** True for every value that has a Vietnamese and an English side. */
 export const isLocalized = (value: unknown): value is { vi: unknown; en: unknown } =>
   typeof value === 'object' &&
   value !== null &&
@@ -24,7 +22,6 @@ export const isFilled = (value: unknown) =>
 
 export type MissingTranslation = { field: string; locale: Locale };
 
-/** Fields that must be filled in both languages before publishing, even if both are empty. */
 export const REQUIRED_FIELDS: Record<string, readonly string[]> = {
   profile: ['fullName', 'headline'],
   settings: ['siteTitle', 'siteDescription'],
@@ -39,7 +36,6 @@ export const REQUIRED_FIELDS: Record<string, readonly string[]> = {
   page: ['title'],
 };
 
-/** A localized field blocks publishing when one language is filled and the other is not. */
 export function findMissingTranslations(kind: string, data: object): MissingTranslation[] {
   const required = REQUIRED_FIELDS[kind] ?? [];
   return Object.entries(data).flatMap(([field, value]) => {

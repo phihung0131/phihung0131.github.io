@@ -1,0 +1,19 @@
+---
+import PlainText from './PlainText.astro';
+
+type Props = { text: string };
+const { text } = Astro.props;
+const MAX_LENGTH = 280;
+const [first = '', ...others] = text.split(/\n\s*\n/);
+const isShort = first.length <= MAX_LENGTH && !first.startsWith('- ');
+const rest = isShort ? others.join('\n\n') : text;
+---
+
+{isShort && <p class="statement text-pretty" data-reveal="rise">{first}</p>}
+{
+  rest && (
+    <div class:list={['measure', isShort && 'mt-6']} data-reveal="rise">
+      <PlainText text={rest} />
+    </div>
+  )
+}

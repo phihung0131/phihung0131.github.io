@@ -26,7 +26,6 @@ export async function readJson<T extends z.ZodType>(c: Context, schema: T): Prom
   return parse(schema, value);
 }
 
-/** An id that is not a UUID cannot exist, so it never reaches the database. */
 export function readId(c: Context, name = 'id'): string {
   const id = c.req.param(name);
   if (!z.uuid().safeParse(id).success) throw notFound();

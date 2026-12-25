@@ -36,7 +36,6 @@ const link = { type: 'link', attrs: { href: 'https://example.com/a' } } as const
 const span = { colspan: 1, rowspan: 1 };
 const mediaId = '6f3f1f0e-2f43-4c12-9f0a-1c8b1f0c2a11';
 
-/** Upper case stands for a translation, and it leaves the numbered tags alone. */
 const upper = vi.fn(async (segment: string) => segment.toUpperCase());
 
 beforeEach(() => {

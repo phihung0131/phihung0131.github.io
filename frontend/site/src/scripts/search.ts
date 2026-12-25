@@ -13,7 +13,6 @@ type Pagefind = {
 const MAX_RESULTS = 12;
 let started = false;
 
-/** Pagefind marks matches with <mark>. Everything else in the excerpt is inserted as text. */
 function excerptNodes(excerpt: string): Node[] {
   const parsed = new DOMParser().parseFromString(excerpt, 'text/html');
   return Array.from(parsed.body.childNodes, (node) => {

@@ -14,12 +14,7 @@ import {
   translateSchema,
 } from '@portfolio/contract';
 import { isEqual } from '../src/lib/equal';
-import { seedEntries, seedMessages, seedPages } from './seed';
-
-/**
- * A small stand-in for the backend, for development and tests. It follows the rules that the
- * editor depends on: versions, missing and stale translations, reachability, and the trash.
- */
+import { seedEntries, seedMessages, seedPages, seedVisits } from './seed';
 
 class Refusal extends Error {
   constructor(
@@ -51,6 +46,13 @@ function staleAfter(before: AnyRecord, data: object): Locale | null {
   if (before.staleLocale === edited) return null;
   return edited === 'vi' ? 'en' : 'vi';
 }
+
+const ME = {
+  email: 'owner@example.com',
+  csrfToken: 'mock',
+  siteUrl: 'http://localhost:4321/',
+  expiresAt: new Date(Date.now() + 7 * 86_400_000).toISOString(),
+};
 
 export function createMockApi({ signedIn = true } = {}) {
   let session = signedIn;
@@ -296,7 +298,7 @@ export function createMockApi({ signedIn = true } = {}) {
         return new Response(null, { status: 302, headers: { Location: '/login?error=denied' } });
       if (name === 'logout') session = false;
       if (!session && name === 'me') throw new Refusal(401, 'unauthorized');
-      return name === 'me' ? { email: 'owner@example.com', csrfToken: 'mock' } : null;
+      return name === 'me' ? ME : null;
     }
     if (!session) throw new Refusal(401, 'unauthorized');
     if (method !== 'GET' && request.headers.get('X-CSRF-Token') !== 'mock')
@@ -339,6 +341,7 @@ export function createMockApi({ signedIn = true } = {}) {
         { id: '3', action: 'deploy.failed', target: 'GitHub answered 503', createdAt: now() },
         { id: '2', action: 'page.publish', target: 'ghi-chu', createdAt: now() },
       ];
+    if (name === 'visits') return seedVisits();
     if (name === 'backup') return { entries, pages };
     if (name === 'deploy') return deploy;
     throw new Refusal(404, 'not_found');

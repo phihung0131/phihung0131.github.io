@@ -4,10 +4,6 @@ import { ApiFailure } from '../lib/errors';
 
 const isSame = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
-/**
- * Returns the language that fell behind after an edit.
- * Filling in an empty language is catching up, so it never makes the other one stale.
- */
 export function nextStaleLocale(
   previous: { data: object; staleLocale: Locale | null },
   data: object,
@@ -36,7 +32,6 @@ export function nextStaleLocale(
   return outdated[other] ? other : previous.staleLocale;
 }
 
-/** Text equal to the published copy passed the publishing rules, so nothing in it is outdated. */
 export const staleUnlessPublished = (text: string, staleLocale: Locale | null): SQL =>
   sql`case when published_data = ${text} then null else ${staleLocale} end`;
 

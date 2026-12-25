@@ -1,0 +1,4 @@
+#!/bin/sh
+set -e
+node tools/rules/check.mjs --staged
+node_modules/.bin/biome check --staged --no-errors-on-unmatched

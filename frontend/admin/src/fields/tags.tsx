@@ -45,7 +45,6 @@ export function TagsField({ name, value, onChange }: FieldProps<string[]>) {
             }}
             onBlur={() => add(text)}
             onKeyDown={(event) => {
-              // Enter also ends a Vietnamese input method composition.
               if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
                 event.preventDefault();
                 add(text);

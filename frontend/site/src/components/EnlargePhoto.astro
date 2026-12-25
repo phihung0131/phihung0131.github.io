@@ -1,0 +1,102 @@
+---
+import type { Locale } from '@portfolio/contract';
+import { useStrings } from '../i18n/strings';
+import { fileUrl, findImage } from '../lib/media';
+import Icon from './Icon.astro';
+import Picture from './Picture.astro';
+
+type Props = { id: string | null; alt: string; locale: Locale };
+const { id, alt, locale } = Astro.props;
+const s = useStrings(locale);
+const href = findImage(id) && (await fileUrl(id));
+const dialogId = `photo-${id}`;
+---
+
+{
+  href && (
+    <>
+      <a href={href} class="thumbnail" data-open-dialog={dialogId}>
+        <Picture
+          id={id}
+          locale={locale}
+          widths={[240, 480, 800]}
+          sizes="(min-width: 48rem) 240px, 100vw"
+          alt={alt}
+        />
+        <span class="visually-hidden">, {s.enlarge}</span>
+      </a>
+      <dialog id={dialogId} class="dialog photo-dialog" aria-label={alt}>
+        <div class="photo-frame">
+          <Picture id={id} locale={locale} sizes="92vw" alt={alt} />
+        </div>
+        <form method="dialog">
+          <button class="icon-button" aria-label={s.nav.close}>
+            <Icon name="close" />
+          </button>
+        </form>
+      </dialog>
+    </>
+  )
+}
+
+<script>
+  import '../scripts/photo';
+</script>
+
+<style>
+  .thumbnail {
+    display: block;
+    margin-top: 1rem;
+    overflow: hidden;
+    border-radius: 0.25rem;
+    cursor: zoom-in;
+  }
+  .thumbnail :global(img) {
+    height: auto;
+    transition: transform 0.7s var(--ease);
+  }
+  @media (min-width: 48rem) {
+    .thumbnail {
+      width: 15rem;
+    }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .thumbnail:hover :global(img) {
+      transform: scale(1.04);
+    }
+  }
+  .photo-dialog {
+    width: fit-content;
+    max-width: 92vw;
+    max-height: 92dvh;
+    margin: auto;
+    overflow: hidden;
+    border-radius: 0.25rem;
+    background: var(--raised);
+    color: var(--ink);
+  }
+  .photo-frame {
+    position: relative;
+    width: min(92vw, 92dvh * var(--ratio), var(--width));
+    aspect-ratio: var(--ratio);
+  }
+  .photo-frame :global(:is(img, canvas)) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .photo-frame :global(.picture img) {
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .photo-frame[data-loaded] :global(.picture img) {
+    opacity: 1;
+  }
+  .photo-dialog form {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background: var(--raised);
+  }
+</style>

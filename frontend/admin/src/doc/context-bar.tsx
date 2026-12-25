@@ -8,7 +8,6 @@ import { Input, Select } from '@/ui/input';
 import { Labeled } from '@/ui/labeled';
 import { type CalloutTone, CODE_LANGUAGES } from './extensions';
 
-/** Settings of the block that holds the cursor: image, code, callout or table. */
 export function ContextBar({ editor }: { editor: Editor }) {
   const state = useEditorState({
     editor,

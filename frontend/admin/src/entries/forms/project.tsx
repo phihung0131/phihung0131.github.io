@@ -16,7 +16,6 @@ export function ProjectForm({ editor: { bind, data, set, record } }: FormProps<'
           {...name}
           onChange={(next) => {
             name.onChange(next);
-            // Until the first save the address follows the name, unless it was typed by hand.
             if (!record && data.slug === toSlug(data.name.vi || data.name.en))
               set('slug', toSlug(next.vi || next.en));
           }}

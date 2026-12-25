@@ -10,7 +10,6 @@ function docText(node: DocNode): string {
   return isTextBlock ? `${inner}\n` : inner;
 }
 
-/** Everything the author typed, as readable text, so nothing is lost when a save is refused. */
 export function toPlainText(data: object, labels: Record<string, string>): string {
   const write = (value: unknown): string => {
     if (Array.isArray(value))

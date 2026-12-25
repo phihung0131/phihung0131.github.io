@@ -2,7 +2,6 @@ import type { DocNode } from '@portfolio/contract';
 import type { ReactNode } from 'react';
 import { mediaUrl } from '@/lib/api';
 
-/** Read-only rendering of a stored document, made of elements only and never of HTML text. */
 export const DocView = ({ doc }: { doc: DocNode }) => (
   <div className="doc">{renderChildren(doc)}</div>
 );

@@ -38,7 +38,6 @@ export type PageActions = {
 
 type DropTarget = { id: string; drop: Drop };
 
-/** The upper and lower quarter of a row mean next to it, the middle means inside it. */
 function readDrop({ active, over, activatorEvent, delta }: DragMoveEvent): DropTarget | null {
   if (!over || active.id === over.id) return null;
   const point =
@@ -144,7 +143,6 @@ function Row({
   const { setNodeRef } = useDroppable({ id: page.id });
   const title = displayText(page.title);
   const drop = target?.id === page.id ? target.drop : null;
-  // Deep levels stop moving to the right, so titles stay readable on a phone.
   const indent = Math.min(depth, 8) * 14;
 
   return (

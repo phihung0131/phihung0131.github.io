@@ -20,12 +20,10 @@ const claimsSchema = z.object({
   email_verified: z.literal(true),
 });
 
-/** Null unless every setting is present, so an unfinished deployment lets nobody in. */
 export function googleConfig(env: Env): GoogleConfig | null {
   const { GOOGLE_CLIENT_ID: clientId, GOOGLE_CLIENT_SECRET: clientSecret } = env;
   if (!clientId || !clientSecret || !env.ADMIN_ORIGIN || allowedEmails(env).length === 0)
     return null;
-  // The redirect URI comes from configuration and never from the Host header.
   const redirectUri = new URL('/api/auth/google/callback', env.ADMIN_ORIGIN).href;
   return { clientId, clientSecret, redirectUri };
 }
@@ -58,12 +56,6 @@ function readClaims(idToken: string): unknown {
   return JSON.parse(new TextDecoder().decode(Uint8Array.from(binary, (ch) => ch.charCodeAt(0))));
 }
 
-/**
- * Returns the verified email address, or null when anything does not match.
- *
- * The signature is not checked. The token arrives straight from Google's token endpoint over TLS,
- * which OpenID Connect Core 3.1.3.7 accepts in its place. Never pass in a token from a browser.
- */
 export async function exchangeCode(
   config: GoogleConfig,
   code: string,

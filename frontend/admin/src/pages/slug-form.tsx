@@ -10,7 +10,6 @@ import { Button } from '@/ui/button';
 import { Input } from '@/ui/input';
 import type { PageEditorState } from './page-editor';
 
-/** The address is changed on its own and at once, because it is not part of the draft. */
 export function SlugForm({ editor, page }: { editor: PageEditorState; page: PageRecord }) {
   const [slug, setSlug] = useState(page.slug);
   const taken = useFieldError('slug');

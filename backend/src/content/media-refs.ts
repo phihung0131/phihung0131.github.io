@@ -3,7 +3,6 @@ import { inJsonList } from '../db/client';
 import { media } from '../db/schema';
 import { invalidInput } from '../lib/errors';
 
-/** Every contract property that holds media ids. `credentialId` is plain text. */
 export const IMAGE_FIELDS = [
   'portraitId',
   'socialImageId',

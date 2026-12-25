@@ -27,7 +27,6 @@ export function contrast(a: string, b: string): number {
   return (high + 0.05) / (low + 0.05);
 }
 
-/** Moves a colour towards black or white until it is readable on every given background. */
 export function readableOn(color: string, backgrounds: string[], target: '#000000' | '#ffffff') {
   for (let amount = 0; amount < 1; amount += 0.04) {
     const candidate = mix(color, target, amount);
@@ -39,14 +38,16 @@ export function readableOn(color: string, backgrounds: string[], target: '#00000
 export const foregroundFor = (background: string) =>
   contrast(background, '#0d1112') >= contrast(background, '#ffffff') ? '#0d1112' : '#ffffff';
 
-/** Near-white and near-black, with greys that lean towards the green glass in the portrait. */
 const LIGHT = {
-  paper: '#fafbfa',
-  raised: '#ffffff',
-  line: '#dce1df',
+  paper: '#f2f4f3',
+  raised: '#fafbfa',
+  line: '#c9d0cd',
   ink: '#101415',
   muted: '#4a5351',
-  glass: '#e4ece8',
+  glass: '#dfe7e3',
+  tint: '#cbd9d2',
+  'tint-line': '#a9bbb2',
+  'plate-line': '#c9d0cd',
   slab: '#121819',
   'slab-line': '#374241',
   'slab-ink': '#eceeed',
@@ -65,6 +66,9 @@ const DARK = {
   ink: '#eceeed',
   muted: '#a3adab',
   glass: '#1f2e2b',
+  tint: '#182522',
+  'tint-line': '#34463f',
+  'plate-line': '#ffffff',
   slab: '#161b1c',
   'slab-line': '#3b4a47',
   'slab-ink': '#eceeed',
@@ -77,29 +81,51 @@ const DARK = {
   'danger-background': '#3b1b18',
 };
 
+const BOTH_THEMES = {
+  'name-on-photo': '#ffffff',
+  plate: '#ffffff',
+  'slab-danger': '#f3b0a6',
+  'portrait-stand-in': 'linear-gradient(115deg, #3d5951 0 32%, #55756b 32% 58%, #48675e 58%)',
+  sheet: '#ffffff',
+  'sheet-ink': '#101415',
+  'sheet-muted': '#4a5351',
+  'sheet-line': '#bfc6c3',
+};
+
 const declarations = (tokens: Record<string, string>) =>
   Object.entries(tokens)
     .map(([name, value]) => `--${name}:${value}`)
     .join(';');
 
-/** Light unless the visitor chose dark. The system preference is ignored on purpose. */
+export const iconColors = (accentDark: string) => ({
+  tile: LIGHT.slab,
+  p: LIGHT['slab-ink'],
+  h: readableOn(accentDark, [LIGHT.slab], '#ffffff'),
+});
+
 export function themeCss(accentLight: string, accentDark: string): string {
-  const light = readableOn(accentLight, [LIGHT.paper, LIGHT.raised, LIGHT.glass], '#000000');
-  const dark = readableOn(accentDark, [DARK.paper, DARK.raised, DARK.glass], '#ffffff');
+  const light = readableOn(
+    accentLight,
+    [LIGHT.paper, LIGHT.raised, LIGHT.glass, LIGHT.tint],
+    '#000000',
+  );
+  const dark = readableOn(accentDark, [DARK.paper, DARK.raised, DARK.glass, DARK.tint], '#ffffff');
   const lightCss = declarations({
     ...LIGHT,
     accent: light,
+    name: LIGHT.ink,
     'on-accent': foregroundFor(light),
     'slab-accent': readableOn(accentDark, [LIGHT.slab], '#ffffff'),
   });
   const darkCss = declarations({
     ...DARK,
     accent: dark,
+    name: dark,
     'on-accent': foregroundFor(dark),
     'slab-accent': readableOn(accentDark, [DARK.slab], '#ffffff'),
   });
   return [
-    `:root{color-scheme:light;${lightCss}}`,
+    `:root{color-scheme:light;${declarations(BOTH_THEMES)};${lightCss}}`,
     `:root[data-theme=dark]{color-scheme:dark;${darkCss}}`,
   ].join('\n');
 }

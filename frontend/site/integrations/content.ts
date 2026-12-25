@@ -40,7 +40,6 @@ function apiSource(apiUrl: string | null, token: string | undefined): Source {
 
 async function writeContent(source: Source, directory: string): Promise<SiteSnapshot> {
   const snapshot = parseSnapshot(await source.snapshot());
-  // Start clean so that content removed from the snapshot, or demo content, cannot remain.
   await rm(directory, { recursive: true, force: true });
   await mkdir(`${directory}media`, { recursive: true });
   await writeFile(`${directory}snapshot.json`, JSON.stringify(snapshot));
@@ -55,7 +54,6 @@ async function writeContent(source: Source, directory: string): Promise<SiteSnap
   return snapshot;
 }
 
-/** Puts published content in `.content/`, which is ignored by git, before Astro starts. */
 export function content(options: { fixture: boolean; apiUrl: string | null }): AstroIntegration {
   return {
     name: 'portfolio-content',

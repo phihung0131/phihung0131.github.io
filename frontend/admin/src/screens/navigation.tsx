@@ -29,6 +29,7 @@ import { THEMES, useTheme } from '@/lib/theme';
 import { t } from '@/strings';
 import { IconButton } from '@/ui/button';
 import { useConfirm } from '@/ui/confirm';
+import { forgetMark, pageAfterLogout } from '@/visits/owner-mark';
 
 const ICONS: Record<EntryKind, LucideIcon> = {
   profile: UserRound,
@@ -121,7 +122,6 @@ export function Navigation() {
       <ul>
         {entryItem('profile', '/profile')}
         {entryItem('settings', '/settings')}
-        {/* The same order as on the public page, so this list doubles as its table of contents. */}
         {order.map(
           ({ key, visible }) =>
             isCollection(key) &&
@@ -148,6 +148,7 @@ function Account() {
         danger: true,
       }));
     if (!yes) return;
+    const nextPage = pageAfterLogout(me);
     try {
       await api.logout();
     } catch (error) {
@@ -155,11 +156,12 @@ function Account() {
       return;
     }
     closeRecovery();
-    // A full load drops every private record from memory. Leaving was confirmed already.
+    const url = await nextPage;
+    forgetMark();
     window.addEventListener('beforeunload', (event) => event.stopImmediatePropagation(), {
       capture: true,
     });
-    window.location.assign('/login');
+    window.location.replace(url);
   };
 
   return (

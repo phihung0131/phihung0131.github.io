@@ -48,7 +48,6 @@ const snapshotSchema = z.strictObject({
 
 const MAX_REPORTED = 10;
 
-/** The error names the fields and never their values, because build logs are public. */
 export function parseSnapshot(value: unknown): SiteSnapshot {
   const result = snapshotSchema.safeParse(value);
   if (result.success) return result.data as unknown as SiteSnapshot;

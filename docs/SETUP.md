@@ -75,6 +75,18 @@ Lệnh này từ chối chạy nếu database trên Cloudflare đã có nội du
 
 Mở `ADMIN_ORIGIN`, đăng nhập và publish. Site được build lại sau mỗi lần publish.
 
+## 7. Tự deploy Worker
+
+Tại Cloudflare Dashboard, mở Worker `portfolio`, Settings > Builds, kết nối repo với nhánh `main`:
+
+| Ô | Giá trị |
+|---|---|
+| Build command | `pnpm lint && pnpm --filter @portfolio/backend --filter @portfolio/admin typecheck && pnpm --filter @portfolio/backend --filter @portfolio/admin test` |
+| Deploy command | `pnpm deploy:worker` |
+| Preview builds | Tắt, vì bản xem thử dùng chung database thật |
+
+Ứng dụng **Cloudflare Workers and Pages** trên GitHub phải có quyền vào repo này.
+
 # Chạy trên máy
 
 ```sh
@@ -84,6 +96,8 @@ pnpm --filter @portfolio/backend content:import:local  # hoặc: hồ sơ thật
 pnpm --filter @portfolio/backend dev             # API, cổng 8787
 pnpm --filter @portfolio/admin dev               # admin, cổng 5173
 ```
+
+Trong `backend/.dev.vars`: `BUILD_TOKEN` dài ít nhất 32 ký tự, `ADMIN_EMAILS` cách nhau bằng dấu phẩy và địa chỉ đầu tiên dùng cho đăng nhập local, `TURNSTILE_SECRET` là khóa thử công khai của Cloudflare, `GITHUB_TOKEN` để trống thì không gọi deploy.
 
 Site công khai với dữ liệu mẫu: `SITE_FIXTURE=1 pnpm --filter @portfolio/site dev`, cổng 4321.
 

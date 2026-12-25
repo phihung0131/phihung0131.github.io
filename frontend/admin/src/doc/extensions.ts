@@ -47,7 +47,6 @@ const Callout = Node.create({
   },
 });
 
-/** Stores a media id. The address is built when the image is shown, and is never saved. */
 const Image = Node.create({
   name: 'image',
   group: 'block',
@@ -97,7 +96,6 @@ export function createExtensions() {
         HTMLAttributes: { target: null, rel: null },
       },
     }).extend({
-      // Pasted level 1, 5 and 6 headings become the nearest level that a page may contain.
       addExtensions() {
         return (this.parent?.() ?? []).map((extension) =>
           extension.name === 'heading'

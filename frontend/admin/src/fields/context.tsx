@@ -6,10 +6,8 @@ type FieldContextValue = {
   labels: Record<string, string>;
   required: readonly string[];
   errors: FieldErrors;
-  /** `field.locale` of every translation that blocks publishing. */
   missing: ReadonlySet<string>;
   staleLocale: Locale | null;
-  /** The language shown when there is no room for two columns. */
   locale: Locale;
 };
 
@@ -22,7 +20,6 @@ export function useFields() {
   return value;
 }
 
-/** Error of a field or of any of its parts, such as one tag in a list. */
 export function useFieldError(name: string): string | undefined {
   const { errors } = useFields();
   const key = Object.keys(errors).find((path) => path === name || path.startsWith(`${name}.`));

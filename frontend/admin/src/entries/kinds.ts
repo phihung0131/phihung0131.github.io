@@ -11,7 +11,6 @@ import { t } from '@/strings';
 const none = (): LocalizedText => ({ vi: '', en: '' });
 const noPeriod = { start: null, end: null, current: false };
 
-/** What a new record of each kind starts with. */
 export const emptyEntry: { [K in EntryKind]: EntryData<K> } = {
   profile: {
     fullName: none(),

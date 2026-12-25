@@ -5,9 +5,7 @@ import { docText, escapeHtml, slugify } from './text';
 export type Heading = { id: string; text: string; level: number };
 export type RenderOptions = {
   labels: Strings['doc'];
-  /** Returns safe HTML, or an empty string when the image is unavailable. */
   image: (mediaId: string, alt: string) => string;
-  /** Returns safe HTML for the inside of a code element. */
   highlight: (code: string, language: string | null) => string;
 };
 
@@ -36,7 +34,6 @@ const span = (name: 'colspan' | 'rowspan', node: DocNode) => {
   return value > 1 ? ` ${name}="${value}"` : '';
 };
 
-/** Every string from the document is escaped here. No document value becomes a tag or class name. */
 export function renderDoc(doc: DocNode, options: RenderOptions) {
   const { labels } = options;
   const headings: Heading[] = [];
@@ -145,7 +142,6 @@ export function renderDoc(doc: DocNode, options: RenderOptions) {
   return { html: render(doc), headings };
 }
 
-/** All nodes of one type, in document order. */
 export function collectNodes(doc: DocNode, type: DocNode['type']): DocNode[] {
   const nested = (doc.content ?? []).flatMap((child) => collectNodes(child, type));
   return doc.type === type ? [doc, ...nested] : nested;

@@ -10,7 +10,6 @@ import { useConfirm } from '@/ui/confirm';
 export function useRemoveEntry(kind: EntryKind) {
   const client = useQueryClient();
   const confirm = useConfirm();
-  /** Resolves to true once the record is gone. */
   return async (id: string, name: string, beforeRemoved?: () => void): Promise<boolean> => {
     const yes = await confirm({
       title: t.list.deleteTitle(name),

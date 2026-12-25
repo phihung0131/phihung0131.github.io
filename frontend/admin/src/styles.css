@@ -4,7 +4,6 @@
 @import "@fontsource/be-vietnam-pro/600.css";
 @import "./doc/doc.css";
 
-/* Concrete, near-black and green-tinted glass. Each colour has a light and a dark value. */
 :root {
   color-scheme: light;
   --bg: light-dark(#e8ebe9, #0b0d0c);
@@ -50,7 +49,6 @@
   --radius-lg: 6px;
 }
 
-/* Touch screens get 44px targets and 16px inputs, which also stops iOS from zooming in. */
 @custom-variant touch (@media ((pointer: coarse) or (width < 48rem)));
 
 @layer base {
@@ -97,7 +95,6 @@
   }
 }
 
-/* Notifications in the colours of the app. */
 [data-sonner-toaster] {
   font-family: inherit;
 }
@@ -120,7 +117,6 @@
   }
 }
 
-/* Login: a sheet of tinted glass in front of a concrete wall with its joints. */
 .login {
   background:
     linear-gradient(to right, var(--line) 1px, transparent 1px) calc(50% - 14rem) 0 / 28rem 100%,

@@ -1,4 +1,3 @@
-/* The document, both in the editor and in previews. */
 .doc {
   max-width: 48rem;
   margin-inline: auto;
@@ -157,7 +156,6 @@
   }
 }
 
-/* Code colours, readable on the dark background that code has in both themes. */
 .doc pre {
   .hljs-comment,
   .hljs-quote {
@@ -186,7 +184,6 @@
   }
 }
 
-/* What the editor needs while typing. It replaces the styles that Tiptap would inject. */
 .ProseMirror {
   position: relative;
   white-space: break-spaces;

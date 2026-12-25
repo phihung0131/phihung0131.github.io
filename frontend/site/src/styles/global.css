@@ -7,7 +7,6 @@
   font-display: swap;
   src: url("@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2") format("woff2");
 }
-/* Declared last so that Vietnamese letters never come from another subset. */
 @font-face {
   font-family: "Archivo";
   font-weight: 100 900;
@@ -34,21 +33,22 @@
   --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, monospace;
 }
 
-/*
- * Every page uses one grid. The left column holds headings, the right column holds content.
- * Inside the content, a narrow column for dates and labels stands before the text.
- */
 :root {
-  --margin: clamp(1.25rem, 3.4vw, 3.5rem);
+  --page-margin: clamp(1.25rem, 3.4vw, 3.5rem);
+  --margin: var(--page-margin);
   --header: 4.5rem;
-  --column-gap: 4rem;
-  --heading-column: 16rem;
+  --column-gap: 3rem;
+  --heading-column: minmax(0, 1fr);
+  --content-column: minmax(0, 2fr);
   --meta-column: 9.5rem;
-  /* Half of the space between two sections. */
-  --section: clamp(2rem, 3.6vw, 3.25rem);
+  --section: clamp(2.5rem, 4.4vw, 4.25rem);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Slabs are dark in both themes, so every colour inside them is remapped here. */
+.tint {
+  --band: var(--tint);
+  --line: var(--tint-line);
+}
 .slab {
   --paper: var(--slab);
   --raised: var(--slab);
@@ -56,7 +56,7 @@
   --ink: var(--slab-ink);
   --muted: var(--slab-muted);
   --accent: var(--slab-accent);
-  background: var(--slab);
+  --band: var(--slab);
   color: var(--slab-ink);
 }
 
@@ -103,7 +103,7 @@
   }
   html:has(dialog[open]) {
     overflow: hidden;
-    scrollbar-gutter: stable;
+    padding-right: var(--scrollbar, 0);
   }
   html:not(.js) .js-only {
     display: none;
@@ -113,7 +113,7 @@
 @layer components {
   .wrap {
     width: 100%;
-    max-width: 88rem;
+    max-width: 100rem;
     margin-inline: auto;
     padding-inline: var(--margin);
   }
@@ -123,16 +123,27 @@
   }
   @media (min-width: 64rem) {
     .columns {
-      grid-template-columns: var(--heading-column) minmax(0, 1fr);
+      grid-template-columns: var(--heading-column) var(--content-column);
     }
   }
   .rows > * {
+    position: relative;
     padding-block: 1.75rem;
-    border-top: 1px solid var(--line);
+  }
+  .rows > *::before,
+  .ruled::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--line);
+    transform-origin: left;
   }
   .rows > :first-child {
     padding-top: 0;
-    border-top: 0;
+  }
+  .rows > :first-child::before {
+    display: none;
   }
   .rows > :last-child {
     padding-bottom: 0;
@@ -147,19 +158,18 @@
     }
   }
 
-  /* Body text has four sizes: heading, title, normal and small. Pages about one thing add .page-title. */
-  .page-title {
-    font-size: clamp(2.125rem, 4.4vw, 3.5rem);
-    font-weight: 600;
-    font-stretch: 105%;
+  .heading {
+    font-size: clamp(2.125rem, 4vw, 3.5rem);
+    font-weight: 500;
+    font-stretch: 112%;
     letter-spacing: -0.03em;
     line-height: 1.12;
   }
-  .heading {
-    font-size: clamp(1.625rem, 2.2vw, 2rem);
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    line-height: 1.25;
+  .statement {
+    font-size: clamp(1.375rem, 2.15vw, 1.875rem);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.35;
   }
   .title {
     font-size: 1.25rem;
@@ -183,7 +193,6 @@
   .link:hover {
     color: var(--accent);
   }
-  /* Keeps small links easy to tap without changing how they look. */
   .tap {
     display: inline-flex;
     align-items: center;
@@ -213,22 +222,51 @@
     border: 1px solid var(--ink);
     font-weight: 600;
     line-height: 1.3;
-    transition:
-      background-color 0.15s,
-      color 0.15s;
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    transition: color 0.3s var(--ease);
   }
-  .button:hover,
+  .button::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--ink);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.45s var(--ease);
+  }
   .button-solid {
     background: var(--ink);
     color: var(--paper);
   }
-  .button-solid:hover {
+  .button-solid::before {
     background: var(--accent);
-    border-color: var(--accent);
-    color: var(--on-accent);
   }
-  .slab .button-solid:hover {
-    color: var(--slab);
+  .button:active {
+    transform: scale(0.98);
+  }
+  @media (hover: hover) {
+    .button:hover {
+      color: var(--paper);
+    }
+    .button-solid:hover {
+      color: var(--on-accent);
+    }
+    .slab .button-solid:hover {
+      color: var(--slab);
+    }
+    .button:hover::before {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+  }
+  .link svg {
+    transition: transform 0.35s var(--ease);
+  }
+  .link:hover svg {
+    transform: translateX(0.25rem);
   }
   .button:disabled {
     opacity: 0.6;
@@ -247,5 +285,107 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    /* biome-ignore lint/complexity/noImportantStyles: the visitor's setting wins over every rule. */
+    transition-duration: 0s !important;
+    /* biome-ignore lint/complexity/noImportantStyles: the visitor's setting wins over every rule. */
+    animation-duration: 0s !important;
+    /* biome-ignore lint/complexity/noImportantStyles: the visitor's setting wins over every rule. */
+    animation-delay: 0s !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialog,
+  .dialog::backdrop {
+    opacity: 0;
+    transition:
+      opacity 0.3s var(--ease),
+      transform 0.4s var(--ease),
+      display 0.4s allow-discrete,
+      overlay 0.4s allow-discrete;
+  }
+  .dialog {
+    transform: translateY(-1.25rem) scale(0.98);
+  }
+  .dialog[open],
+  .dialog[open]::backdrop {
+    opacity: 1;
+    transform: none;
+  }
+  @starting-style {
+    .dialog[open] {
+      opacity: 0;
+      transform: translateY(-1.25rem) scale(0.98);
+    }
+    .dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
+.header {
+  view-transition-name: header;
+}
+::view-transition-old(root) {
+  animation: page-out 0.2s ease-in both;
+}
+::view-transition-new(root) {
+  animation: page-in 0.45s var(--ease) both;
+}
+::view-transition-group(*) {
+  animation-duration: 0.45s;
+  animation-timing-function: var(--ease);
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+[data-theme-switch] :is(.header, [data-transition]) {
+  view-transition-name: none;
+}
+[data-theme-switch]::view-transition-old(root),
+[data-theme-switch]::view-transition-new(root) {
+  animation: none;
+}
+
+.mask {
+  display: block;
+  clip-path: inset(-0.15em -0.2em -0.25em);
+}
+.mask > * {
+  display: block;
+}
+@keyframes rise-line {
+  from {
+    transform: translateY(125%);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .enter-line > * {
+    animation: rise-line 0.9s var(--ease) both;
+  }
+  .js .enter {
+    animation: rise 0.8s var(--ease) 0.15s both;
   }
 }

@@ -27,7 +27,6 @@ export default function DocEditor({ locale, value, onChange }: Props) {
   const [picking, setPicking] = useState(false);
   const { upload, pending } = useUpload();
   const slashKey = useRef<(event: KeyboardEvent) => boolean>(() => false);
-  // What the editor holds now. Any other value came from outside and replaces it.
   const shown = useRef(value);
   const extensions = useMemo(createExtensions, []);
   const blocks = useMemo(() => insertBlocks(() => setPicking(true)), []);
@@ -35,7 +34,6 @@ export default function DocEditor({ locale, value, onChange }: Props) {
   const editor = useEditor({
     extensions,
     content: fromDoc(value),
-    // The rules are in doc.css, so the editor adds no style element of its own.
     injectCSS: false,
     editorProps: {
       attributes: {
@@ -49,7 +47,6 @@ export default function DocEditor({ locale, value, onChange }: Props) {
       handleKeyDown: (_view, event) => slashKey.current(event),
       handlePaste: (view, event) => {
         const files = imageFiles(event.clipboardData);
-        // Office programs add a picture of copied text. The text is what the author wants.
         if (files.length === 0 || event.clipboardData?.getData('text/plain')) return false;
         insertFiles(files, view.state.selection.from);
         return true;

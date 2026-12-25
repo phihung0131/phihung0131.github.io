@@ -63,8 +63,8 @@ const pageUrl = (target: PageNode) => pagePath(locale, 'blog', ...target.path);
       </ol>
     </nav>
     <article data-pagefind-body>
-      <h1 class="page-title mt-2">{title}</h1>
-      {page.data.excerpt[locale] && <p class="title mt-4 font-normal text-muted">{page.data.excerpt[locale]}</p>}
+      <h1 class="heading mask enter-line mt-2"><span>{title}</span></h1>
+      {page.data.excerpt[locale] && <p class="statement enter mt-4 text-muted">{page.data.excerpt[locale]}</p>}
       <div class="mt-6 mb-10 grid gap-1 small text-muted" data-pagefind-ignore>
         <p class="flex flex-wrap gap-x-5">
           <span>{s.published} <time datetime={page.publishedAt}>{published}</time></span>
@@ -85,7 +85,7 @@ const pageUrl = (target: PageNode) => pagePath(locale, 'blog', ...target.path);
     {
       children.length > 0 && (
         <section class="mt-14" aria-labelledby="children-title">
-          <h2 id="children-title" class="heading">{s.children}</h2>
+          <h2 id="children-title" class="statement">{s.children}</h2>
           <ul class="rows mt-6">
             {children.map((child) => (
               <PostRow node={child} locale={locale} />
@@ -154,7 +154,7 @@ const pageUrl = (target: PageNode) => pagePath(locale, 'blog', ...target.path);
     color: var(--ink);
     font-weight: 600;
   }
-  @media (min-width: 80rem) {
+  @media (min-width: 90rem) {
     .toc {
       display: block;
     }

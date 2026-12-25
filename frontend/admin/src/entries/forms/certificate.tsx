@@ -1,5 +1,6 @@
 import { FieldGroup, FieldRow } from '@/fields/field';
 import { LocalizedField } from '@/fields/localized';
+import { LogoField } from '@/fields/logo';
 import { MediaField } from '@/fields/media';
 import { MonthField, TextField, UrlField } from '@/fields/simple';
 import { t } from '@/strings';
@@ -22,7 +23,7 @@ export function CertificateForm({ editor: { bind } }: FormProps<'certificate'>) 
       </FieldGroup>
       <FieldGroup title={t.fields.groups.media}>
         <FieldRow>
-          <MediaField {...bind('logoId')} />
+          <LogoField {...bind('logoId')} />
           <MediaField allowPdf {...bind('fileId')} />
         </FieldRow>
       </FieldGroup>

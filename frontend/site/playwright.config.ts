@@ -3,7 +3,6 @@ import { withBase } from './src/lib/paths';
 
 const basePath = withBase(process.env.BASE_PATH ?? '/', '/').replace(/\/?$/, '/');
 
-/** Builds the demo content with the contact form switched on. The tests answer for the API. */
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
