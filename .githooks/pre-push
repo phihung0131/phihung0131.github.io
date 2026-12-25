@@ -1,4 +1,8 @@
 #!/bin/sh
 set -e
-pnpm typecheck
-pnpm test
+pnpm typecheck &
+types=$!
+pnpm test &
+tests=$!
+wait "$types"
+wait "$tests"
